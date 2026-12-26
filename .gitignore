@@ -1,0 +1,30 @@
+# Dépendances
+node_modules/
+
+# Build Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Variables d'environnement : jamais dans Git (seul .env.example est suivi)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Journaux
+npm-debug.log*
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+*.Zone.Identifier
+.vscode/
+.idea/
