@@ -1,0 +1,31 @@
+# Dependabot ouvre chaque semaine des pull requests de mise à jour des
+# dépendances. Chaque PR passe par la CI avant d'être fusionnée.
+#
+# Les versions majeures ne sont pas proposées : elles peuvent casser le code
+# et demandent une migration faite à la main.
+version: 2
+updates:
+  # Paquets npm (package.json / package-lock.json à la racine du dépôt).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Une seule PR par semaine pour les versions mineures et correctives.
+    groups:
+      npm-mineures:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Actions utilisées dans .github/workflows (actions/checkout, etc.).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-mineures:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
