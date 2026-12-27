@@ -47,6 +47,19 @@ Règle : un changement n'est gardé que s'il améliore sans rien dégrader, par 
 - R04 : « Python » ou « PostgreSQL ou MySQL » classés « partiel », le modèle ne citant que des compétences déclarées.
 - R06 masque aussi l'effet de b (« Kerberos or SAML ») derrière la langue.
 
+## Nouvelle règle (à partir de la remesure de a)
+
+L'ancienne règle comptait comme régression toute baisse d'un cas, même due au hasard (le modèle ne répond pas toujours
+pareil : voir R01 et R04 dans la mesure d). Elle est remplacée, avant la remesure de a, par :
+
+1. Un changement est gardé si le **total de passages réussis** augmente par rapport au dernier état retenu.
+2. Un cas qui **perd 2 passages ou plus** est rejoué 3 fois avec le changement et 3 fois sans (dernier état retenu).
+   C'est une régression seulement si la baisse se confirme sur les **6 passages cumulés** : avec le changement, au moins
+   2 passages réussis de moins que sans. Le seuil reprend celui qui déclenche le rejeu.
+3. Si une régression est confirmée, la série s'arrête et les réponses sont montrées avant toute décision.
+
+Pour a, « sans » signifie le commit `d68be8a` (b, c et d retenus) ; « avec » signifie a appliqué par-dessus.
+
 ## Appels
 
 223 appels : 5 × 36 = 180, plus 7 passages rejoués (6 erreurs réseau du DNS de WSL pendant la mesure a, une erreur
