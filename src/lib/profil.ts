@@ -1,0 +1,110 @@
+import "server-only"
+import { z } from "zod"
+
+// Lecture de profil.json, publié par le portfolio : la seule source
+// d'information sur le candidat (voir docs/CONCEPTION.md, section 3).
+
+/** Identifiant stable d'un élément : « type:nom », par exemple « projet:sorghoscan ». */
+const IdentifiantSchema = z
+  .string()
+  .regex(/^[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$/, "identifiant attendu au format « type:nom » (ex. projet:sorghoscan)")
+
+const ElementSchema = z.object({
+  id: IdentifiantSchema,
+  type: z.string().min(1),
+  titre: z.string().min(1),
+  url: z.url({ protocol: /^https$/, error: "adresse https attendue" }),
+  donnees: z.record(z.string(), z.unknown()),
+})
+
+const ProfilSchema = z
+  .object({
+    version: z.literal(1, { error: "seule la version 1 du format est prise en charge" }),
+    elements: z.array(ElementSchema).min(1, "le profil ne contient aucun élément"),
+  })
+  .superRefine((profil, ctx) => {
+    const vus = new Set<string>()
+    profil.elements.forEach((element, i) => {
+      if (vus.has(element.id)) {
+        ctx.addIssue({ code: "custom", path: ["elements", i, "id"], message: `identifiant en double : ${element.id}` })
+      }
+      vus.add(element.id)
+    })
+  })
+
+export type ElementProfil = z.infer<typeof ElementSchema>
+
+export type Profil = {
+  version: number
+  elements: readonly ElementProfil[]
+  /** Éléments indexés par identifiant. */
+  parId: ReadonlyMap<string, ElementProfil>
+}
+
+export class ProfilError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = "ProfilError"
+  }
+}
+
+/** Valide des données déjà décodées et construit l'index par identifiant. */
+export function analyserProfil(donnees: unknown): Profil {
+  const resultat = ProfilSchema.safeParse(donnees)
+  if (!resultat.success) {
+    const details = resultat.error.issues
+      .map((issue) => `${issue.path.join(".") || "(racine)"} : ${issue.message}`)
+      .join(" ; ")
+    throw new ProfilError(`profil.json a une structure invalide. ${details}`)
+  }
+  const { version, elements } = resultat.data
+  return { version, elements, parId: new Map(elements.map((element) => [element.id, element])) }
+}
+
+type OptionsChargement = {
+  /** Adresse du profil ; par défaut, la variable d'environnement PROFIL_URL. */
+  url?: string
+  /** Remplaçable dans les tests, pour ne pas dépendre du réseau. */
+  fetch?: typeof fetch
+}
+
+/** Télécharge profil.json et le valide. Lève une ProfilError au message explicite en cas de problème. */
+export async function chargerProfil(options: OptionsChargement = {}): Promise<Profil> {
+  const url = options.url ?? process.env.PROFIL_URL
+  if (!url) {
+    throw new ProfilError("La variable PROFIL_URL n'est pas définie : indiquez l'adresse de profil.json (voir .env.example).")
+  }
+  const telecharger = options.fetch ?? fetch
+
+  let reponse: Response
+  try {
+    reponse = await telecharger(url, { signal: AbortSignal.timeout(10_000) })
+  } catch (cause) {
+    throw new ProfilError(`Impossible de télécharger profil.json depuis ${url}.`, { cause })
+  }
+  if (!reponse.ok) {
+    throw new ProfilError(`profil.json est introuvable : ${url} répond HTTP ${reponse.status}.`)
+  }
+
+  let donnees: unknown
+  try {
+    donnees = JSON.parse(await reponse.text())
+  } catch (cause) {
+    throw new ProfilError(`profil.json n'est pas un JSON valide (${url}).`, { cause })
+  }
+  return analyserProfil(donnees)
+}
+
+/** Renvoie l'élément portant cet identifiant, ou undefined s'il n'existe pas. */
+export function trouverElement(profil: Profil, id: string): ElementProfil | undefined {
+  return profil.parId.get(id)
+}
+
+/** Renvoie l'élément portant cet identifiant ; lève une ProfilError s'il n'existe pas. */
+export function getElement(profil: Profil, id: string): ElementProfil {
+  const element = profil.parId.get(id)
+  if (!element) {
+    throw new ProfilError(`Identifiant inconnu dans profil.json : ${id}`)
+  }
+  return element
+}

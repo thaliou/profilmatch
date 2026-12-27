@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "elements": [
+    {
+      "id": "profil:recherche",
+      "type": "recherche",
+      "titre": "Stage recherché",
+      "url": "https://exemple.test/#recherche",
+      "donnees": { "duree": "6 mois" }
+    },
+    {
+      "id": "projet:demo",
+      "type": "projet",
+      "titre": "Projet de démonstration",
+      "url": "https://exemple.test/#projets",
+      "donnees": { "technologies": ["Python", "Docker"] }
+    },
+    {
+      "id": "exp:stage-demo",
+      "type": "experience",
+      "titre": "Stage de démonstration",
+      "url": "https://exemple.test/#experience",
+      "donnees": {}
+    }
+  ]
+}

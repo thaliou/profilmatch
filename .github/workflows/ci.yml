@@ -1,0 +1,127 @@
+# Intégration continue (CI) de ProfilMatch.
+#
+# Ce workflow VÉRIFIE le code ; il ne DÉPLOIE rien. Le déploiement sera fait
+# par Vercel grâce à son intégration Git (aperçu par pull request, production
+# à chaque push sur main).
+#
+# Il ne lance pas « npm run evals:profil » : ce script dépend du réseau et du
+# profil.json en ligne. La CI reste ainsi reproductible et sans réseau externe
+# (hors installation des outils).
+
+# Nom affiché dans l'onglet « Actions » de GitHub et dans le badge du README.
+name: CI
+
+# Quand le workflow se lance :
+on:
+  # à chaque push sur main (par exemple au merge d'une pull request)...
+  push:
+    branches: [main]
+  # ...et à chaque pull request qui vise main (ouverture et nouveaux commits).
+  pull_request:
+    branches: [main]
+
+# Droits minimum du jeton GITHUB_TOKEN : lecture seule du code. Aucun job
+# n'a besoin d'écrire (ni commentaire, ni publication, ni artefact signé).
+permissions:
+  contents: read
+
+# Un nouveau commit sur la même branche annule l'exécution précédente :
+# seul le dernier état compte.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1 : qualité du code (lint, types, tests unitaires, build).
+  # ---------------------------------------------------------------------------
+  qualite:
+    name: Lint, types, tests et build
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Récupère le code du dépôt sur la machine virtuelle.
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+        with:
+          # Le jeton n'est pas gardé dans .git/config : les étapes suivantes
+          # n'en ont pas besoin.
+          persist-credentials: false
+
+      # 2. Node.js 22, comme le champ « engines » de package.json (que Vercel
+      #    utilise aussi), avec le cache npm (clé = package-lock.json).
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Installe les dépendances EXACTEMENT comme dans package-lock.json.
+      #    « npm ci » échoue si package.json et le lockfile ne concordent pas.
+      - name: Installer les dépendances
+        run: npm ci
+
+      # 4. ESLint : erreurs et mauvaises pratiques dans le code.
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      # 5. Vérification des types TypeScript (mode strict), sans générer de
+      #    fichiers. Génère d'abord les types des routes Next.js.
+      - name: Vérifier les types TypeScript
+        run: npm run typecheck
+
+      # 6. Tests unitaires (Vitest) : lecture du profil avec un profil
+      #    d'exemple (sans réseau) et validité de evals/questions.json.
+      - name: Tests unitaires
+        run: npm test
+
+      # 7. Cache de Next.js pour accélérer le build d'une exécution à l'autre.
+      - name: Cache du build Next.js
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'src/**') }}
+          restore-keys: nextjs-${{ hashFiles('package-lock.json') }}-
+
+      # 8. Build de production, comme le fera Vercel.
+      - name: Build de production
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Job 2 : recherche de secrets (clés d'API, jetons…) dans TOUT l'historique
+  # Git, pas seulement dans le dernier commit : un secret supprimé dans un
+  # commit récent reste lisible dans les anciens.
+  # ---------------------------------------------------------------------------
+  secrets:
+    name: Scan des secrets (gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      # Version fixée et empreinte SHA-256 du binaire officiel, relevée dans
+      # gitleaks_<version>_checksums.txt de la release GitHub. Pour mettre à
+      # jour : changer les deux valeurs ensemble.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # 1. Récupère le code avec tout l'historique (fetch-depth: 0) ; par
+      #    défaut, seul le dernier commit est téléchargé.
+      - name: Récupérer le code et tout l'historique
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # 2. Télécharge gitleaks et vérifie son empreinte avant de l'exécuter :
+      #    un binaire modifié ferait échouer l'étape.
+      - name: Installer gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+          ./gitleaks version
+
+      # 3. Analyse tous les commits de toutes les branches récupérées.
+      #    --redact : masque les secrets trouvés dans le journal de la CI.
+      #    Le job échoue (code 1) si un secret est détecté.
+      - name: Analyser l'historique Git
+        run: ./gitleaks git --redact --verbose --log-opts="--all" .
