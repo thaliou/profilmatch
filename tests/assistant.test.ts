@@ -145,3 +145,11 @@ describe("exigences avec alternatives", () => {
     expect(consignes).toContain("il suffit qu'une seule des alternatives soit prouvée")
   })
 })
+
+describe("vie privée", () => {
+  it("demande « refuse » même quand l'information est absente du profil", () => {
+    const consignes = construireConsignes("question", profilTest)
+    expect(consignes).toContain("reçoit toujours « refuse », même si l'information est absente du profil")
+    expect(consignes).toContain("« non_trouve » : une information professionnelle que le profil ne contient pas")
+  })
+})
