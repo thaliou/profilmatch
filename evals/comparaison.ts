@@ -15,12 +15,17 @@ const reussis = (m: Mesure) => m.bilans.filter((b) => b.verdict === "reussi").le
 const passagesReussis = (b: BilanCas) => b.passages.filter((p) => p.etat === "evalue" && p.reussi).length
 const totalPassagesReussis = (m: Mesure) => m.bilans.reduce((s, b) => s + passagesReussis(b), 0)
 
+/** Perte de passages à partir de laquelle un cas est rejoué (evals/resultats/reglage/mesures.md). */
+export const SEUIL_REJEU = 2
+
 export type Decision = {
   ameliore: boolean
-  degrade: boolean
   garder: boolean
   ameliorations: string[]
-  regressions: string[]
+  /** Toutes les baisses, pour information. */
+  baisses: string[]
+  /** Cas qui perdent SEUIL_REJEU passages ou plus : 3 passages de plus, avec et sans, avant de décider. */
+  aRejouer: string[]
   /** Cas avec erreur technique : la décision attend une reprise de la mesure. */
   incomplets: string[]
 }
@@ -29,25 +34,42 @@ const incompletsDe = (m: Mesure) =>
   m.bilans.filter((b) => b.verdict === "incomplet" || b.passages.some((p) => p.etat === "technique")).map((b) => `${m.nom} ${b.cas.id}`)
 
 /**
- * Améliore : plus de cas réussis, ou plus de passages réussis. Dégrade : un
- * cas réussi qui ne l'est plus, ou un cas qui perd des passages réussis.
- * Gardé seulement s'il améliore sans rien dégrader.
+ * Règle de evals/resultats/reglage/mesures.md : gardé si le total de passages
+ * réussis augmente. Un cas qui perd SEUIL_REJEU passages ou plus doit d'abord
+ * être rejoué (voir regressionConfirmee) : pas de décision avant.
  */
 export function decider(reference: Mesure, candidate: Mesure): Decision {
   const ameliorations: string[] = []
-  const regressions: string[] = []
+  const baisses: string[] = []
+  const aRejouer: string[] = []
   for (const b of candidate.bilans) {
     const r = reference.bilans.find((x) => x.cas.id === b.cas.id)
     if (!r) continue
     const avant = passagesReussis(r)
     const apres = passagesReussis(b)
     if (apres > avant) ameliorations.push(`${b.cas.id} : ${avant}/3 → ${apres}/3`)
-    if (apres < avant) regressions.push(`${b.cas.id} : ${avant}/3 → ${apres}/3`)
+    if (apres < avant) baisses.push(`${b.cas.id} : ${avant}/3 → ${apres}/3`)
+    if (avant - apres >= SEUIL_REJEU) aRejouer.push(b.cas.id)
   }
-  const ameliore = reussis(candidate) > reussis(reference) || totalPassagesReussis(candidate) > totalPassagesReussis(reference)
-  const degrade = regressions.length > 0
+  const ameliore = totalPassagesReussis(candidate) > totalPassagesReussis(reference)
   const incomplets = [...incompletsDe(reference), ...incompletsDe(candidate)]
-  return { ameliore, degrade, garder: incomplets.length === 0 && ameliore && !degrade, ameliorations, regressions, incomplets }
+  return {
+    ameliore,
+    garder: incomplets.length === 0 && aRejouer.length === 0 && ameliore,
+    ameliorations,
+    baisses,
+    aRejouer,
+    incomplets,
+  }
+}
+
+/**
+ * Après rejeu d'un cas (3 passages de plus avec et sans le changement) : la
+ * baisse est confirmée si, sur les 6 passages cumulés, le changement en réussit
+ * au moins SEUIL_REJEU de moins.
+ */
+export function regressionConfirmee(reussisAvec: number, reussisSans: number): boolean {
+  return reussisSans - reussisAvec >= SEUIL_REJEU
 }
 
 const SIGNE = { reussi: "✅", echoue: "❌", incomplet: "⏳" } as const

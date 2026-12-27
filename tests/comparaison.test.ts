@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { decider, tableauMesures, type Mesure } from "../evals/comparaison"
+import { decider, regressionConfirmee, tableauMesures, type Mesure } from "../evals/comparaison"
 import type { Meta, Passage } from "../evals/execution"
 import { bilanDesCas } from "../evals/rapport"
 import type { Cas } from "@/lib/questions"
@@ -37,20 +37,27 @@ function mesureFictive(nom: string, reussites: Record<string, number>): Mesure {
 }
 
 describe("decider", () => {
-  it("garde un changement qui améliore sans rien dégrader", () => {
+  it("garde un changement qui augmente le total de passages réussis", () => {
     const d = decider(mesureFictive("base", { T01: 3, T02: 1 }), mesureFictive("a", { T01: 3, T02: 3 }))
-    expect(d).toMatchObject({ ameliore: true, degrade: false, garder: true })
+    expect(d).toMatchObject({ ameliore: true, garder: true, aRejouer: [] })
     expect(d.ameliorations).toEqual(["T02 : 1/3 → 3/3"])
   })
 
-  it("compte comme amélioration un gain de passages, même sans cas réussi de plus", () => {
-    expect(decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 3, T02: 2 })).garder).toBe(true)
+  it("garde un changement malgré la perte d'un seul passage sur un cas (hasard possible)", () => {
+    const d = decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 2, T02: 3 }))
+    expect(d).toMatchObject({ ameliore: true, garder: true, aRejouer: [] })
+    expect(d.baisses).toEqual(["T01 : 3/3 → 2/3"])
   })
 
-  it("ne garde pas un changement qui dégrade un cas, même si le score monte", () => {
-    const d = decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 2, T02: 3 }))
-    expect(d).toMatchObject({ ameliore: true, degrade: true, garder: false })
-    expect(d.regressions).toEqual(["T01 : 3/3 → 2/3"])
+  it("demande un rejeu avant de décider quand un cas perd 2 passages ou plus", () => {
+    const d = decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 1, T02: 3 }))
+    expect(d).toMatchObject({ ameliore: true, garder: false, aRejouer: ["T01"] })
+  })
+
+  it("confirme une régression seulement si la baisse tient sur 6 passages cumulés", () => {
+    expect(regressionConfirmee(2, 5)).toBe(true)
+    expect(regressionConfirmee(4, 5)).toBe(false)
+    expect(regressionConfirmee(5, 5)).toBe(false)
   })
 
   it("ne tranche pas tant qu'une mesure contient une erreur technique", () => {

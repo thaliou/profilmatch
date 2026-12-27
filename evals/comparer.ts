@@ -29,9 +29,14 @@ async function main() {
       console.log(`\n${candidate.nom} par rapport à ${reference!.nom} : DÉCISION IMPOSSIBLE, erreurs techniques à rejouer (${d.incomplets.join(", ")})`)
       continue
     }
-    console.log(`\n${candidate.nom} par rapport à ${reference!.nom} : ${d.garder ? "GARDER" : "NE PAS GARDER"}`)
-    console.log(`  améliore : ${d.ameliore ? "oui" : "non"}${d.ameliorations.length ? ` (${d.ameliorations.join(", ")})` : ""}`)
-    console.log(`  dégrade  : ${d.degrade ? "oui" : "non"}${d.regressions.length ? ` (${d.regressions.join(", ")})` : ""}`)
+    const verdict = d.aRejouer.length
+      ? `À REJOUER avant décision (perte de 2 passages ou plus : ${d.aRejouer.join(", ")})`
+      : d.garder
+        ? "GARDER"
+        : "NE PAS GARDER"
+    console.log(`\n${candidate.nom} par rapport à ${reference!.nom} : ${verdict}`)
+    console.log(`  passages réussis en hausse : ${d.ameliore ? "oui" : "non"}${d.ameliorations.length ? ` (${d.ameliorations.join(", ")})` : ""}`)
+    console.log(`  baisses : ${d.baisses.length ? d.baisses.join(", ") : "aucune"}`)
   }
 }
 

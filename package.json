@@ -17,7 +17,8 @@
     "essai": "tsx --conditions=react-server --env-file-if-exists=.env scripts/essai.ts",
     "evals": "tsx --conditions=react-server --env-file-if-exists=.env evals/evaluer.ts",
     "evals:renoter": "tsx --conditions=react-server evals/renoter.ts",
-    "evals:comparer": "tsx --conditions=react-server evals/comparer.ts"
+    "evals:comparer": "tsx --conditions=react-server evals/comparer.ts",
+    "evals:rejouer": "tsx --conditions=react-server --env-file-if-exists=.env evals/rejouer.ts"
   },
   "dependencies": {
     "next": "^16.5.3",
