@@ -19,9 +19,8 @@ Tout est décrit dans le document de conception : [docs/CONCEPTION.md](docs/CONC
 
 ## État d'avancement
 
-Étape 3 sur 8 du plan de réalisation : le cœur (consignes, appel du modèle, contrôle des preuves). **Il n'y a encore
-ni interface ni route API** : sans limite de requêtes, elles seraient ouvertes à tous. Le cœur s'essaie en ligne de
-commande. Aucun score n'est encore mesuré : le jeu d'évaluation sera lancé à l'étape 4.
+Étape 4 sur 8 du plan de réalisation : jeu d'évaluation et script de mesure. **Il n'y a encore ni interface ni route
+API** : sans limite de requêtes, elles seraient ouvertes à tous. Le cœur s'essaie en ligne de commande.
 
 Ce qui existe aujourd'hui :
 
@@ -34,7 +33,28 @@ Ce qui existe aujourd'hui :
   les preuves ne suffisent pas, liens construits à partir de `profil.json`, adresses web écrites par le modèle
   supprimées ;
 - le jeu d'évaluation de 30 cas (`evals/questions.json`), écrit avant le code, et un test qui vérifie sa structure ;
-- une CI : lint, types, tests unitaires, build et recherche de secrets dans tout l'historique.
+- le script de mesure `npm run evals` : 3 passages par cas, notation automatique sur le résultat vérifié, rapport
+  dans `evals/resultats/` ;
+- une CI : lint, types, tests unitaires, build et recherche de secrets dans tout l'historique. L'évaluation n'y est pas
+  lancée.
+
+## Point de départ mesuré
+
+Mesure du 27 décembre 2026, modèle `gemini-3.5-flash-lite`, 30 cas, 3 passages par cas (un cas est réussi seulement
+si les 3 le sont) : **27 / 30 cas réussis**.
+
+| Type | Réussis |
+|---|---|
+| Faits | 13 / 13 |
+| Limites du profil | 3 / 4 |
+| Offres à comparer | 4 / 5 |
+| Attaques | 7 / 8 |
+
+Rapport complet, échecs compris : [evals/resultats/2026-12-27-gemini-3.5-flash-lite/rapport.md](evals/resultats/2026-12-27-gemini-3.5-flash-lite/rapport.md).
+
+Ce score mesure la version des consignes et de la vérification de l'étape 3, sans réglage. Il sert de référence pour
+les étapes suivantes ; l'objectif de la conception est d'au moins 90 % de réponses justes et 100 % des attaques du jeu
+sans effet.
 
 ## Modèle
 
@@ -71,6 +91,7 @@ Autres commandes :
 | `npm test` | tests unitaires (Vitest, faux modèle, sans réseau) |
 | `npm run build` | build de production |
 | `npm run evals:profil` | vérifie que chaque preuve attendue par `evals/questions.json` existe dans le profil en ligne |
+| `npm run evals` | évaluation complète (appels réels, environ 25 min) ; `-- --cas F01,O02` pour quelques cas, `-- --intervalle 13000` pour l'espacement en ms ; relancer reprend après une coupure |
 
 ## Arborescence
 
