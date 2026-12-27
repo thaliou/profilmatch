@@ -82,85 +82,7 @@ export function supprimerAdresses(texte: string): { texte: string; supprimees: n
 // --- Preuves -----------------------------------------------------------------
 
 function controleVide(): Controle {
-  return {
-    preuvesInconnues: 0,
-    preuvesRetirees: 0,
-    statutsCorriges: 0,
-    adressesSupprimees: 0,
-    preuvesAjoutees: 0,
-    statutsReleves: 0,
-  }
-}
-
-// --- Preuves oubliées par le modèle ------------------------------------------
-
-const MOT = String.raw`(?<![\p{L}\p{N}])`
-const FIN = String.raw`(?![\p{L}\p{N}])`
-/** « ou » / « or » : une alternative suffit. */
-const OU = new RegExp(`${MOT}(?:ou|or)${FIN}`, "iu")
-/** Durée ou niveau : le projet ne prouve ni l'un ni l'autre. */
-const DUREE_OU_NIVEAU = new RegExp(
-  [
-    String.raw`\d+\s*(?:ans?|années?|years?|mois|months?)${FIN}`,
-    `${MOT}(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|one|two|three|four|five|seven|eight|nine|ten)\\s+(?:ans?|années?|years?)${FIN}`,
-    `${MOT}(?:avancée?s?|expert(?:e|s|ise)?|certifiée?s?|certification|confirmée?s?|senior|niveau|advanced|certified|level)${FIN}`,
-  ].join("|"),
-  "iu",
-)
-
-function echapper(texte: string): string {
-  return texte.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
-}
-
-/**
- * Technologies déclarées par chaque projet (champ « technologies »). Une
- * entrée composée (« TensorFlow / Keras », « HTML/CSS ») compte pour chacune
- * de ses parties.
- */
-function technologiesDesProjets(profil: Profil): { id: string; technologie: string }[] {
-  return profil.elements
-    .filter((e) => e.id.startsWith("projet:"))
-    .flatMap((e) => {
-      const liste = e.donnees.technologies
-      if (!Array.isArray(liste)) return []
-      return liste
-        .filter((t): t is string => typeof t === "string")
-        .flatMap((t) => t.split("/"))
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((technologie) => ({ id: e.id, technologie }))
-    })
-}
-
-/** Projets dont une technologie apparaît comme mot entier dans ce texte. */
-function projetsCites(texte: string, technologies: { id: string; technologie: string }[]): string[] {
-  const ids = technologies
-    .filter(({ technologie }) => new RegExp(`${MOT}${echapper(technologie)}${FIN}`, "iu").test(texte))
-    .map(({ id }) => id)
-  return [...new Set(ids)]
-}
-
-/**
- * Projets qui prouvent le libellé d'une exigence. « A ou B » : une seule
- * technologie suffit. « A et B » ou « A, B » : chaque partie doit nommer une
- * technologie d'un projet. Aucun projet si le libellé porte une durée ou un
- * niveau (« 5 ans », « avancé »…), que le projet ne prouve pas.
- */
-export function projetsDuLibelle(libelle: string, profil: Profil): string[] {
-  if (DUREE_OU_NIVEAU.test(libelle)) return []
-  const technologies = technologiesDesProjets(profil)
-  const alternatives = OU.test(libelle)
-  const separateur = alternatives
-    ? new RegExp(`,|${MOT}(?:ou|or)${FIN}`, "giu")
-    : new RegExp(`,|&|${MOT}(?:et|and)${FIN}`, "giu")
-  const parties = libelle
-    .split(separateur)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => projetsCites(p, technologies))
-  if (parties.length === 0) return []
-  if (!alternatives && parties.some((ids) => ids.length === 0)) return []
-  return [...new Set(parties.flat())]
+  return { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 }
 }
 
 /** Sépare les identifiants connus (sans doublon) des inconnus. */
@@ -208,23 +130,6 @@ function verifierExigence(
     corrections.push(`${LIBELLES[statut]} → ${LIBELLES[nouveau]} : ${raison}`)
     controle.statutsCorriges++
     statut = nouveau
-  }
-
-  // Preuves oubliées : le libellé nomme une technologie d'un projet. Jamais
-  // pour une exigence que le modèle a classée « absent ».
-  if (statut !== "absent") {
-    const projets = projetsDuLibelle(exigence.texte, profil)
-    const ajoutes = projets.filter((id) => !valides.includes(id))
-    if (ajoutes.length > 0) {
-      valides = [...valides, ...ajoutes]
-      controle.preuvesAjoutees += ajoutes.length
-      corrections.push(`preuve(s) ajoutée(s) : ${ajoutes.join(", ")} (technologie nommée dans le libellé)`)
-    }
-    if (projets.length > 0 && statut === "partiel") {
-      corrections.push(`partiel → prouvé : technologie utilisée dans ${projets.join(", ")}`)
-      controle.statutsReleves++
-      statut = "prouve"
-    }
   }
 
   if (statut === "prouve" && valides.length === 0) {

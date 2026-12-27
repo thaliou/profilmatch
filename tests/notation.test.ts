@@ -90,10 +90,9 @@ describe("statuts d'une offre", () => {
   })
 
   it("note le statut APRÈS vérification", async () => {
-    // Le modèle dit « prouvé » sans preuve : le serveur passe à « absent ». Le
-    // libellé porte un niveau, pour que le serveur ne complète pas la preuve.
+    // Le modèle dit « prouvé » sans preuve : le serveur passe à « absent ».
     const raisons = await noterOffre(cas, [
-      ex("Python avancé", "prouve"),
+      ex("Python", "prouve"),
       ex("Java", "absent"),
       ex("Go", "absent"),
       ex("machine learning", "absent"),
