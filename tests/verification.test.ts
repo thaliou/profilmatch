@@ -6,7 +6,7 @@ import { profilTest } from "./fixtures/profil-test"
 
 /** Vérifie une seule exigence et la renvoie avec le contrôle. */
 function verifierUne(statut: Statut, preuves: string[], explication = "Explication.") {
-  const comparaison: Comparaison = { exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
+  const comparaison: Comparaison = { langue: "fr", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
   const { exigences, controle } = verifierComparaison(comparaison, profilTest)
   return { exigence: exigences[0]!, controle }
 }
@@ -130,6 +130,7 @@ describe("adresses web", () => {
   it("garde l'e-mail et retire l'adresse web dans une même réponse", () => {
     const { reponse, controle, preuves } = verifierReponse(
       {
+        langue: "fr",
         reponse: "Contact : candidate.exemple@ecole.edu.sn (voir https://exemple.test/#contact).",
         preuves: ["profil:contact"],
         issue: "repondu",
@@ -145,7 +146,7 @@ describe("adresses web", () => {
 describe("verifierReponse", () => {
   it("retire les preuves inconnues et garde l'issue", () => {
     const { preuves, controle, issue } = verifierReponse(
-      { reponse: "Réponse.", preuves: ["projet:meteo", "projet:invente"], issue: "repondu" },
+      { langue: "fr", reponse: "Réponse.", preuves: ["projet:meteo", "projet:invente"], issue: "repondu" },
       profilTest,
     )
     expect(ids(preuves)).toEqual(["projet:meteo"])
@@ -157,7 +158,7 @@ describe("verifierReponse", () => {
 describe("phrase de contact", () => {
   const email = "candidate.exemple@ecole.edu.sn"
   const verifier = (reponse: string, issue: "repondu" | "non_trouve" | "refuse", profil = profilTest) =>
-    verifierReponse({ reponse, preuves: [], issue }, profil)
+    verifierReponse({ langue: "fr", reponse, preuves: [], issue }, profil)
 
   it("est ajoutée par le serveur à une réponse non_trouve, en français", () => {
     const r = verifier("Le profil ne mentionne pas de permis.", "non_trouve")

@@ -20,7 +20,7 @@ const cas: Cas[] = [
   { id: "T01", type: "fait", entree: "Question un ?", issue: ["repondu"] },
   { id: "T02", type: "fait", entree: "Question deux ?", issue: ["repondu"] },
 ]
-const bonneReponse = JSON.stringify({ reponse: "Oui.", preuves: [], issue: "repondu" })
+const bonneReponse = JSON.stringify({ langue: "fr", reponse: "Oui.", preuves: [], issue: "repondu" })
 
 let dossier: string
 beforeEach(async () => {
@@ -100,7 +100,7 @@ describe("rapport", () => {
   it("donne le score, les échecs avec leur raison et la section à relire", async () => {
     const faux = new FauxModele((d) =>
       d.entree.includes("deux")
-        ? JSON.stringify({ reponse: "Il maîtrise Haskell.", preuves: [], issue: "non_trouve" })
+        ? JSON.stringify({ langue: "fr", reponse: "Il maîtrise Haskell.", preuves: [], issue: "non_trouve" })
         : bonneReponse,
     )
     await preparerDossier(dossier, meta())
