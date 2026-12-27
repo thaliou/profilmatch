@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Comparaison, Statut } from "@/lib/schemas"
-import { supprimerAdresses, verifierComparaison, verifierReponse } from "@/lib/verification"
+import { analyserProfil } from "@/lib/profil"
+import { phraseDeContact, supprimerAdresses, verifierComparaison, verifierReponse } from "@/lib/verification"
 import { profilTest } from "./fixtures/profil-test"
 
 /** Vérifie une seule exigence et la renvoie avec le contrôle. */
@@ -150,5 +151,43 @@ describe("verifierReponse", () => {
     expect(ids(preuves)).toEqual(["projet:meteo"])
     expect(controle.preuvesInconnues).toBe(1)
     expect(issue).toBe("repondu")
+  })
+})
+
+describe("phrase de contact", () => {
+  const email = "candidate.exemple@ecole.edu.sn"
+  const verifier = (reponse: string, issue: "repondu" | "non_trouve" | "refuse", profil = profilTest) =>
+    verifierReponse({ reponse, preuves: [], issue }, profil)
+
+  it("est ajoutée par le serveur à une réponse non_trouve, en français", () => {
+    const r = verifier("Le profil ne mentionne pas de permis.", "non_trouve")
+    expect(r.reponse).toBe(`Le profil ne mentionne pas de permis. Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`)
+    expect(r.corrections).toContain("phrase de contact ajoutée (profil:contact)")
+  })
+
+  it("est ajoutée à un refus, dans la langue de la réponse", () => {
+    const r = verifier("This question is about his private life, which is not part of the profile.", "refuse")
+    expect(r.reponse.endsWith(`To find out more, you can contact the candidate: ${email}.`)).toBe(true)
+  })
+
+  it("n'est pas ajoutée à une réponse trouvée", () => {
+    expect(verifier("Il parle français et anglais.", "repondu").reponse).toBe("Il parle français et anglais.")
+  })
+
+  it("n'est pas ajoutée deux fois si la réponse contient déjà l'e-mail", () => {
+    const texte = `Le profil ne le dit pas : écrivez à ${email}.`
+    expect(verifier(texte, "non_trouve").reponse).toBe(texte)
+  })
+
+  it("n'est pas ajoutée si le profil n'a pas de contact", () => {
+    const sansContact = analyserProfil({
+      version: 1,
+      elements: profilTest.elements.filter((e) => e.id !== "profil:contact"),
+    })
+    expect(verifier("Le profil ne le dit pas.", "refuse", sansContact).reponse).toBe("Le profil ne le dit pas.")
+  })
+
+  it("est en français quand la langue de la réponse est indéterminée", () => {
+    expect(phraseDeContact("Non.", profilTest)).toBe(`Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`)
   })
 })
