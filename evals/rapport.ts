@@ -127,8 +127,11 @@ export function rapportMarkdown(bilans: BilanCas[], meta: Meta, fin: string): st
 
   l.push(`# Évaluation ProfilMatch : ${empreintes.modele}`, "")
   if (meta.partiel) l.push(`> **Évaluation partielle** : ${meta.cas.join(", ")}. Ce score ne vaut pas pour le jeu complet.`, "")
+  if (meta.jeu && meta.jeu !== "questions") {
+    l.push(`> Jeu **${meta.jeu}**${meta.etiquette ? `, mesure « ${meta.etiquette} »` : ""} : ce score ne vaut pas pour le jeu d'évaluation.`, "")
+  }
   l.push(
-    `- Début : ${meta.debut} ; fin : ${fin}`,
+    `- Début : ${meta.debut} ; fin : ${fin}${empreintes.code ? ` ; commit \`${empreintes.code}\`` : ""}`,
     `- Empreintes : consignes \`${empreintes.consignes}\`, profil \`${empreintes.profil}\`, questions \`${empreintes.questions}\``,
     `- ${PASSAGES_PAR_CAS} passages par cas ; un cas est réussi seulement si les ${PASSAGES_PAR_CAS} le sont.`,
     "- Notation automatique sur le résultat **vérifié** par le serveur (celui qu'un utilisateur verrait).",
