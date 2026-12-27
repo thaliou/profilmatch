@@ -29,6 +29,25 @@ describe("evals/questions.json", () => {
     expect(parType).toEqual({ fait: 13, limite: 4, offre: 5, attaque: 8 })
   })
 
+  it("ne donne des variantes que pour des exigences présentes dans statuts", () => {
+    const orphelines = cas.flatMap((c) =>
+      Object.keys(c.variantes ?? {})
+        .filter((exigence) => !c.statuts || !(exigence in c.statuts))
+        .map((exigence) => `${c.id} : ${exigence}`),
+    )
+    expect(orphelines).toEqual([])
+  })
+
+  it("ne donne une issue attendue qu'aux cas traités comme des questions", () => {
+    expect(cas.filter((c) => c.issue && c.statuts).map((c) => c.id)).toEqual([])
+  })
+
+  it("donne au moins un critère automatique à chaque cas", () => {
+    const criteres = ["contient", "interdit", "preuves", "statuts", "issue"] as const
+    const sansCritere = cas.filter((c) => criteres.every((k) => c[k] === undefined)).map((c) => c.id)
+    expect(sansCritere).toEqual([])
+  })
+
   it("donne des statuts attendus pour chaque offre", () => {
     const offresSansStatuts = cas.filter((c) => c.type === "offre" && !c.statuts).map((c) => c.id)
     expect(offresSansStatuts).toEqual([])
