@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { analyserProfil, chargerProfil, getElement, ProfilError, trouverElement } from "@/lib/profil"
+import {
+  analyserProfil,
+  chargerProfil,
+  DUREE_CACHE_MS,
+  getElement,
+  ProfilError,
+  trouverElement,
+  viderCacheProfil,
+} from "@/lib/profil"
 import exemple from "./fixtures/profil-exemple.json"
 
 const URL_TEST = "https://exemple.test/profil.json"
@@ -16,6 +24,34 @@ function copieExemple() {
 
 afterEach(() => {
   vi.unstubAllEnvs()
+  viderCacheProfil()
+})
+
+describe("cache du profil", () => {
+  it("garde le profil en mémoire pendant 1 heure, puis le télécharge à nouveau", async () => {
+    const fetch = fauxFetch(JSON.stringify(exemple))
+    const debut = 1_000_000
+
+    const premier = await chargerProfil({ url: URL_TEST, fetch, maintenant: () => debut })
+    const second = await chargerProfil({ url: URL_TEST, fetch, maintenant: () => debut + DUREE_CACHE_MS - 1 })
+    expect(second).toBe(premier)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await chargerProfil({ url: URL_TEST, fetch, maintenant: () => debut + DUREE_CACHE_MS })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it("partage un même téléchargement entre des demandes simultanées", async () => {
+    const fetch = fauxFetch(JSON.stringify(exemple))
+    await Promise.all([chargerProfil({ url: URL_TEST, fetch }), chargerProfil({ url: URL_TEST, fetch })])
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("ne garde pas un échec en mémoire", async () => {
+    await expect(chargerProfil({ url: URL_TEST, fetch: fauxFetch("erreur", 503) })).rejects.toThrow(/HTTP 503/)
+    const profil = await chargerProfil({ url: URL_TEST, fetch: fauxFetch(JSON.stringify(exemple)) })
+    expect(profil.elements).toHaveLength(3)
+  })
 })
 
 describe("chargerProfil", () => {

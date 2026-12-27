@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "evals:profil": "tsx --conditions=react-server --env-file-if-exists=.env evals/verifier-preuves.ts"
+    "evals:profil": "tsx --conditions=react-server --env-file-if-exists=.env evals/verifier-preuves.ts",
+    "essai": "tsx --conditions=react-server --env-file-if-exists=.env scripts/essai.ts"
   },
   "dependencies": {
     "next": "^16.5.3",
