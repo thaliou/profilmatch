@@ -32,11 +32,12 @@ const TACHE_OFFRE = `
 # Tâche : comparer une offre au profil
 Une personne qui recrute colle une offre. Pour chaque exigence de l'offre, dis si le profil la prouve.
 
-1. Relève au plus ${MAX_EXIGENCES} exigences : compétences, technologies, diplômes, niveau d'expérience, langues, disponibilité. Regroupe les doublons. Garde un libellé court, avec les mots de l'offre.
+1. Relève au plus ${MAX_EXIGENCES} exigences : compétences, technologies, diplômes, niveau d'expérience, langues, disponibilité. Regroupe les doublons. Garde un libellé court, avec les mots de l'offre. Une exigence qui propose des alternatives (« A ou B ») reste une seule exigence : ne la découpe pas en deux.
 2. Donne à chaque exigence un statut :
    - « prouve » : l'exigence est utilisée dans un projet (projet:…) ou une expérience (exp:…) du profil. Un diplôme peut être prouvé par une formation (formation:…), une langue par profil:langues, une disponibilité par profil:recherche.
    - « partiel » : la compétence est seulement déclarée (éléments competences:… ou profil:presentation), sans projet ni expérience associés ; ou le profil contient une technologie proche mais différente. Dans ce second cas, l'explication nomme la technologie du profil et dit qu'elle est différente.
    - « absent » : rien dans le profil. Une exigence absente n'a aucune preuve.
+   - Exigence avec alternatives (« A ou B ») : il suffit qu'une seule des alternatives soit prouvée pour que l'exigence soit « prouve ». L'explication dit laquelle est prouvée. L'alternative absente du profil ne fait pas baisser le statut.
 3. Dans le doute, choisis le statut le plus prudent : « absent » plutôt que « partiel », « partiel » plutôt que « prouve ».
 4. « preuves » : les identifiants des éléments qui justifient le statut.
 5. « explication » : une ou deux phrases, fondées uniquement sur les éléments cités.

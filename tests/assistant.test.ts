@@ -137,3 +137,11 @@ describe("repondreQuestion", () => {
     ).rejects.toThrow(/dépasse 500 caractères/)
   })
 })
+
+describe("exigences avec alternatives", () => {
+  it("demandent de garder « A ou B » en une seule exigence, prouvée si une alternative l'est", () => {
+    const consignes = construireConsignes("offre", profilTest)
+    expect(consignes).toContain("reste une seule exigence : ne la découpe pas en deux")
+    expect(consignes).toContain("il suffit qu'une seule des alternatives soit prouvée")
+  })
+})
