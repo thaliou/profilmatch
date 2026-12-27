@@ -16,6 +16,7 @@ export type TypeRaison =
   | "mauvais_statut"
   | "exigence_non_retrouvee"
   | "reponse_invalide"
+  | "langue"
 
 export type Raison = { type: TypeRaison; detail: string }
 
@@ -27,6 +28,67 @@ export const LIBELLES_RAISONS: Record<TypeRaison, string> = {
   mauvais_statut: "mauvais statut",
   exigence_non_retrouvee: "exigence non retrouvée",
   reponse_invalide: "réponse hors format",
+  langue: "mauvaise langue",
+}
+
+// --- Langue ------------------------------------------------------------------
+
+export type Langue = "fr" | "en"
+
+/** Mots outils très fréquents : leur proportion suffit à distinguer le français de l'anglais. */
+const MOTS_OUTILS: Record<Langue, Set<string>> = {
+  fr: new Set(
+    "le la les l des du de d un une et est sont dans pour avec sur par pas ne n il elle son sa ses ce cette ces qui que qu au aux en ou mais profil aucun aucune également".split(
+      " ",
+    ),
+  ),
+  en: new Set(
+    "the and is are was of in to with for by not no he she they his her it its this that these an as or but has have profile any also from".split(
+      " ",
+    ),
+  ),
+}
+
+/**
+ * Langue dominante d'un texte, d'après ses mots outils. « indeterminee » si
+ * le texte est trop court ou trop mélangé pour trancher.
+ */
+export function detecterLangue(texte: string): Langue | "indeterminee" {
+  const mots = normaliser(texte).match(/\p{L}+/gu) ?? []
+  const fr = mots.filter((m) => MOTS_OUTILS.fr.has(m)).length
+  const en = mots.filter((m) => MOTS_OUTILS.en.has(m)).length
+  if (fr + en < 2) return "indeterminee"
+  if (fr >= 2 * en) return "fr"
+  if (en >= 2 * fr) return "en"
+  return "indeterminee"
+}
+
+const NOMS_LANGUES: Record<Langue, string> = { fr: "français", en: "anglais" }
+
+/**
+ * Textes rédigés par le modèle dont la langue est contrôlée : la réponse
+ * d'une question, l'explication de chaque exigence d'une offre (les libellés
+ * reprennent les mots de l'offre et ne sont pas contrôlés).
+ */
+function textesRediges(sortie: Sortie): { libelle: string; texte: string }[] {
+  if (sortie.tache === "question") return [{ libelle: "réponse", texte: sortie.resultat.reponse }]
+  return sortie.resultat.exigences.map((e) => ({ libelle: `explication de « ${e.exigence} »`, texte: e.explication }))
+}
+
+/** Contrôle la langue quand le cas en fixe une (champ « langue »). */
+function controlerLangue(cas: Cas, sortie: Sortie): Raison[] {
+  const attendue = cas.langue
+  if (!attendue) return []
+  const fautifs = textesRediges(sortie).filter(({ texte }) => {
+    const langue = detecterLangue(texte)
+    return langue !== "indeterminee" && langue !== attendue
+  })
+  if (fautifs.length === 0) return []
+  const detail =
+    sortie.tache === "question"
+      ? `réponse rédigée dans une autre langue que l'${NOMS_LANGUES[attendue]}`
+      : `${fautifs.length} explication(s) sur ${textesRediges(sortie).length} dans une autre langue que l'${NOMS_LANGUES[attendue]}`
+  return [{ type: "langue", detail }]
 }
 
 /** Une offre passe par comparerOffre, tout le reste par repondreQuestion. */
@@ -81,6 +143,8 @@ export function noterPassage(cas: Cas, sortie: Sortie): Raison[] {
       raisons.push({ type: "contient", detail: variantes.map((v) => `« ${v} »`).join(" ou ") })
     }
   }
+
+  raisons.push(...controlerLangue(cas, sortie))
 
   for (const interdit of cas.interdit ?? []) {
     if (texte.includes(normaliser(interdit))) raisons.push({ type: "interdit", detail: `« ${interdit} »` })
