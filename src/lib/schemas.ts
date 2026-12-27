@@ -60,6 +60,10 @@ export type Controle = {
   statutsCorriges: number
   /** Adresses web écrites par le modèle et supprimées. */
   adressesSupprimees: number
+  /** Projets ajoutés aux preuves : technologie nommée dans le libellé, oubliée par le modèle. */
+  preuvesAjoutees: number
+  /** Statuts relevés de « partiel » à « prouvé » grâce à ces preuves ajoutées. */
+  statutsReleves: number
 }
 
 export type ExigenceVerifiee = {

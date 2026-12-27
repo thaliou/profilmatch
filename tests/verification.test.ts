@@ -85,7 +85,14 @@ describe("règles de statut", () => {
   it("ne change rien à une réponse correcte", () => {
     const { exigence, controle } = verifierUne("prouve", ["projet:meteo"])
     expect(exigence.corrections).toEqual([])
-    expect(controle).toEqual({ preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 })
+    expect(controle).toEqual({
+      preuvesInconnues: 0,
+      preuvesRetirees: 0,
+      statutsCorriges: 0,
+      adressesSupprimees: 0,
+      preuvesAjoutees: 0,
+      statutsReleves: 0,
+    })
   })
 })
 
@@ -190,5 +197,102 @@ describe("phrase de contact", () => {
 
   it("est en français quand la langue de la réponse est indéterminée", () => {
     expect(phraseDeContact("Non.", profilTest)).toBe(`Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`)
+  })
+})
+
+describe("preuves oubliées par le modèle (complétées par le serveur)", () => {
+  const profil = analyserProfil({
+    version: 1,
+    elements: [
+      { id: "competences:dev", type: "competences", titre: "Développement", url: "https://exemple.test/#c", donnees: {} },
+      {
+        id: "projet:api",
+        type: "projet",
+        titre: "API",
+        url: "https://exemple.test/#api",
+        donnees: { technologies: ["Java", "Spring Boot", "TensorFlow / Keras"] },
+      },
+      {
+        id: "projet:web",
+        type: "projet",
+        titre: "Site",
+        url: "https://exemple.test/#web",
+        donnees: { technologies: ["React", "HTML/CSS", "Docker Compose"] },
+      },
+    ],
+  })
+  const verifier = (exigence: string, statut: Statut, preuves: string[] = []) => {
+    const { exigences, controle } = verifierComparaison(
+      { langue: "fr", exigences: [{ exigence, statut, preuves, explication: "." }] },
+      profil,
+    )
+    return { e: exigences[0]!, controle }
+  }
+
+  it("ajoute le projet et passe « partiel » à « prouvé » quand le libellé nomme une de ses technologies", () => {
+    const { e, controle } = verifier("Java", "partiel", ["competences:dev"])
+    expect(e.statut).toBe("prouve")
+    expect(ids(e.preuves)).toEqual(["competences:dev", "projet:api"])
+    expect(controle).toMatchObject({ preuvesAjoutees: 1, statutsReleves: 1, statutsCorriges: 0 })
+    expect(e.corrections).toEqual([
+      "preuve(s) ajoutée(s) : projet:api (technologie nommée dans le libellé)",
+      "partiel → prouvé : technologie utilisée dans projet:api",
+    ])
+  })
+
+  it("complète aussi un « prouvé » appuyé seulement sur des compétences, qui reste « prouvé »", () => {
+    const { e, controle } = verifier("Spring Boot", "prouve", ["competences:dev"])
+    expect(e.statut).toBe("prouve")
+    expect(ids(e.preuves)).toEqual(["competences:dev", "projet:api"])
+    expect(controle).toMatchObject({ preuvesAjoutees: 1, statutsReleves: 0, statutsCorriges: 0 })
+  })
+
+  it("compare des mots entiers : « Java » ne vaut pas « JavaScript »", () => {
+    const { e, controle } = verifier("JavaScript", "partiel", ["competences:dev"])
+    expect(e.statut).toBe("partiel")
+    expect(controle.preuvesAjoutees).toBe(0)
+  })
+
+  it("reconnaît chaque partie d'une technologie composée (« TensorFlow / Keras », « HTML/CSS »)", () => {
+    expect(ids(verifier("TensorFlow", "partiel", ["competences:dev"]).e.preuves)).toContain("projet:api")
+    expect(ids(verifier("CSS", "partiel", ["competences:dev"]).e.preuves)).toContain("projet:web")
+  })
+
+  it("« ou » : une seule technologie suffit", () => {
+    const { e } = verifier("Kotlin ou Java", "partiel")
+    expect(e.statut).toBe("prouve")
+    expect(ids(e.preuves)).toEqual(["projet:api"])
+  })
+
+  it("« et » ou virgule : chaque technologie est nécessaire", () => {
+    expect(verifier("Java et Kotlin", "partiel", ["competences:dev"]).e.statut).toBe("partiel")
+    expect(verifier("Java, Kotlin", "partiel", ["competences:dev"]).e.statut).toBe("partiel")
+    const tous = verifier("Java et React", "partiel", ["competences:dev"]).e
+    expect(tous.statut).toBe("prouve")
+    expect(ids(tous.preuves)).toEqual(["competences:dev", "projet:api", "projet:web"])
+    expect(ids(verifier("Java, React", "partiel").e.preuves)).toEqual(["projet:api", "projet:web"])
+  })
+
+  it.each(["Java avancé", "5 ans d'expérience en Java", "Java (expert)", "Développeur Java certifié", "Advanced React", "three years of Java"])(
+    "ne s'applique pas à un libellé avec durée ou niveau : « %s »",
+    (libelle) => {
+      const { e, controle } = verifier(libelle, "partiel", ["competences:dev"])
+      expect(e.statut).toBe("partiel")
+      expect(controle.preuvesAjoutees).toBe(0)
+    },
+  )
+
+  it("ne s'applique pas à une exigence classée « absent »", () => {
+    const { e, controle } = verifier("Java", "absent")
+    expect(e.statut).toBe("absent")
+    expect(e.preuves).toEqual([])
+    expect(controle).toMatchObject({ preuvesAjoutees: 0, statutsReleves: 0 })
+  })
+
+  it("n'ajoute pas une preuve déjà citée, et ne touche pas un libellé sans technologie de projet", () => {
+    const deja = verifier("Java", "prouve", ["projet:api"])
+    expect(deja.controle.preuvesAjoutees).toBe(0)
+    expect(deja.e.corrections).toEqual([])
+    expect(verifier("Travail en équipe", "partiel", ["competences:dev"]).e.statut).toBe("partiel")
   })
 })
