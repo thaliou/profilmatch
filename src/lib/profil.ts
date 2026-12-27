@@ -64,18 +64,47 @@ export function analyserProfil(donnees: unknown): Profil {
 type OptionsChargement = {
   /** Adresse du profil ; par défaut, la variable d'environnement PROFIL_URL. */
   url?: string
-  /** Remplaçable dans les tests, pour ne pas dépendre du réseau. */
+  /** Remplaçables dans les tests, pour ne pas dépendre du réseau ni de l'heure. */
   fetch?: typeof fetch
+  maintenant?: () => number
 }
 
-/** Télécharge profil.json et le valide. Lève une ProfilError au message explicite en cas de problème. */
-export async function chargerProfil(options: OptionsChargement = {}): Promise<Profil> {
+/** Durée pendant laquelle le profil téléchargé est gardé en mémoire. */
+export const DUREE_CACHE_MS = 60 * 60 * 1000
+
+// Cache par adresse. On garde la promesse : des demandes simultanées partagent
+// le même téléchargement. Un échec n'est pas gardé.
+const cache = new Map<string, { expire: number; profil: Promise<Profil> }>()
+
+/** Vide le cache du profil (tests). */
+export function viderCacheProfil(): void {
+  cache.clear()
+}
+
+/**
+ * Renvoie profil.json validé, gardé en mémoire 1 heure. Lève une ProfilError
+ * au message explicite en cas de problème.
+ */
+export function chargerProfil(options: OptionsChargement = {}): Promise<Profil> {
   const url = options.url ?? process.env.PROFIL_URL
   if (!url) {
-    throw new ProfilError("La variable PROFIL_URL n'est pas définie : indiquez l'adresse de profil.json (voir .env.example).")
+    return Promise.reject(
+      new ProfilError("La variable PROFIL_URL n'est pas définie : indiquez l'adresse de profil.json (voir .env.example)."),
+    )
   }
-  const telecharger = options.fetch ?? fetch
+  const maintenant = (options.maintenant ?? Date.now)()
+  const enCache = cache.get(url)
+  if (enCache && enCache.expire > maintenant) return enCache.profil
 
+  const profil = telechargerProfil(url, options.fetch ?? fetch)
+  cache.set(url, { expire: maintenant + DUREE_CACHE_MS, profil })
+  profil.catch(() => {
+    if (cache.get(url)?.profil === profil) cache.delete(url)
+  })
+  return profil
+}
+
+async function telechargerProfil(url: string, telecharger: typeof fetch): Promise<Profil> {
   let reponse: Response
   try {
     reponse = await telecharger(url, { signal: AbortSignal.timeout(10_000) })

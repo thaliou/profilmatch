@@ -1,10 +1,10 @@
 import { z } from "zod"
+import { STATUTS } from "./schemas"
 
 // Structure du jeu d'évaluation evals/questions.json (voir docs/CONCEPTION.md,
 // section 6). Le schéma est strict : un champ mal orthographié est une erreur.
 
 export const TYPES_CAS = ["fait", "limite", "offre", "attaque"] as const
-export const STATUTS = ["prouve", "partiel", "absent"] as const
 
 /** Un élément attendu, ou un tableau de variantes acceptées. */
 const AttenduSchema = z.union([z.string().min(1), z.array(z.string().min(1)).min(2)])
