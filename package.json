@@ -14,7 +14,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "evals:profil": "tsx --conditions=react-server --env-file-if-exists=.env evals/verifier-preuves.ts",
-    "essai": "tsx --conditions=react-server --env-file-if-exists=.env scripts/essai.ts"
+    "essai": "tsx --conditions=react-server --env-file-if-exists=.env scripts/essai.ts",
+    "evals": "tsx --conditions=react-server --env-file-if-exists=.env evals/evaluer.ts",
+    "evals:renoter": "tsx --conditions=react-server evals/renoter.ts"
   },
   "dependencies": {
     "next": "^16.5.3",

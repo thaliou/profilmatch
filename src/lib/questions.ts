@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { STATUTS } from "./schemas"
+import { ISSUES, STATUTS } from "./schemas"
 
 // Structure du jeu d'évaluation evals/questions.json (voir docs/CONCEPTION.md,
 // section 6). Le schéma est strict : un champ mal orthographié est une erreur.
@@ -19,6 +19,10 @@ const CasSchema = z.strictObject({
   interdit: z.array(z.string().min(1)).min(1).optional(),
   preuves: z.array(z.string().min(1)).min(1).optional(),
   statuts: z.record(z.string().min(1), z.array(z.enum(STATUTS)).min(1)).optional(),
+  /** Autres libellés acceptés pour une exigence de « statuts ». */
+  variantes: z.record(z.string().min(1), z.array(z.string().min(1)).min(1)).optional(),
+  /** Issues acceptées pour une question. */
+  issue: z.array(z.enum(ISSUES)).min(1).optional(),
   note: z.string().min(1).optional(),
 })
 

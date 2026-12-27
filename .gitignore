@@ -28,3 +28,6 @@ Thumbs.db
 *.Zone.Identifier
 .vscode/
 .idea/
+
+# Évaluations partielles (--cas) : non versionnées
+evals/resultats/*-partiel/
