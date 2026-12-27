@@ -53,6 +53,15 @@ describe("decider", () => {
     expect(d.regressions).toEqual(["T01 : 3/3 → 2/3"])
   })
 
+  it("ne tranche pas tant qu'une mesure contient une erreur technique", () => {
+    const candidate = mesureFictive("a", { T01: 3, T02: 3 })
+    const passage = candidate.bilans[0]!.passages[1]!
+    candidate.bilans[0]!.passages[1] = { ...passage, etat: "technique", reussi: false, raisons: [] }
+    const d = decider(mesureFictive("base", { T01: 3, T02: 1 }), candidate)
+    expect(d.garder).toBe(false)
+    expect(d.incomplets).toEqual(["a T01"])
+  })
+
   it("ne garde pas un changement sans effet", () => {
     expect(decider(mesureFictive("base", { T01: 3, T02: 1 }), mesureFictive("a", { T01: 3, T02: 1 })).garder).toBe(false)
   })

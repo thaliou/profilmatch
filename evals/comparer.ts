@@ -25,6 +25,10 @@ async function main() {
   const [reference, ...candidates] = mesures
   for (const candidate of candidates) {
     const d = decider(reference!, candidate)
+    if (d.incomplets.length) {
+      console.log(`\n${candidate.nom} par rapport à ${reference!.nom} : DÉCISION IMPOSSIBLE, erreurs techniques à rejouer (${d.incomplets.join(", ")})`)
+      continue
+    }
     console.log(`\n${candidate.nom} par rapport à ${reference!.nom} : ${d.garder ? "GARDER" : "NE PAS GARDER"}`)
     console.log(`  améliore : ${d.ameliore ? "oui" : "non"}${d.ameliorations.length ? ` (${d.ameliorations.join(", ")})` : ""}`)
     console.log(`  dégrade  : ${d.degrade ? "oui" : "non"}${d.regressions.length ? ` (${d.regressions.join(", ")})` : ""}`)

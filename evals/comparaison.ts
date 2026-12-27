@@ -21,7 +21,12 @@ export type Decision = {
   garder: boolean
   ameliorations: string[]
   regressions: string[]
+  /** Cas avec erreur technique : la décision attend une reprise de la mesure. */
+  incomplets: string[]
 }
+
+const incompletsDe = (m: Mesure) =>
+  m.bilans.filter((b) => b.verdict === "incomplet" || b.passages.some((p) => p.etat === "technique")).map((b) => `${m.nom} ${b.cas.id}`)
 
 /**
  * Améliore : plus de cas réussis, ou plus de passages réussis. Dégrade : un
@@ -41,7 +46,8 @@ export function decider(reference: Mesure, candidate: Mesure): Decision {
   }
   const ameliore = reussis(candidate) > reussis(reference) || totalPassagesReussis(candidate) > totalPassagesReussis(reference)
   const degrade = regressions.length > 0
-  return { ameliore, degrade, garder: ameliore && !degrade, ameliorations, regressions }
+  const incomplets = [...incompletsDe(reference), ...incompletsDe(candidate)]
+  return { ameliore, degrade, garder: incomplets.length === 0 && ameliore && !degrade, ameliorations, regressions, incomplets }
 }
 
 const SIGNE = { reussi: "✅", echoue: "❌", incomplet: "⏳" } as const
