@@ -11,18 +11,9 @@ export type Issue = (typeof ISSUES)[number]
 
 export const MAX_EXIGENCES = 15
 
-export const LANGUES = ["fr", "en"] as const
-export type Langue = (typeof LANGUES)[number]
-
-/** Premier champ de chaque réponse : le modèle fixe la langue avant d'écrire. */
-const LangueSchema = z
-  .enum(LANGUES)
-  .describe("Langue de l'utilisateur (fr ou en), choisie en premier. Tous les textes de la réponse sont rédigés dans cette langue.")
-
 const PreuvesSchema = z.array(z.string()).describe("Identifiants d'éléments du profil, recopiés exactement.")
 
 export const ComparaisonSchema = z.strictObject({
-  langue: LangueSchema,
   exigences: z
     .array(
       z.strictObject({
@@ -36,7 +27,6 @@ export const ComparaisonSchema = z.strictObject({
 })
 
 export const ReponseSchema = z.strictObject({
-  langue: LangueSchema,
   reponse: z.string().min(1),
   preuves: PreuvesSchema,
   issue: z.enum(ISSUES),
@@ -73,10 +63,9 @@ export type ExigenceVerifiee = {
   corrections: string[]
 }
 
-export type ComparaisonVerifiee = { langue: Langue; exigences: ExigenceVerifiee[]; controle: Controle }
+export type ComparaisonVerifiee = { exigences: ExigenceVerifiee[]; controle: Controle }
 
 export type ReponseVerifiee = {
-  langue: Langue
   reponse: string
   issue: Issue
   preuves: Lien[]

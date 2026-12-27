@@ -35,23 +35,23 @@ describe("contrôle de la langue d'une question", () => {
   const casAnglais: Cas = { id: "T10", type: "fait", entree: "Where did she do her internship?", langue: "en" }
 
   it("réussit une réponse dans la langue attendue", async () => {
-    const p = await passage(casAnglais, { langue: "fr", reponse: "She did her internship at the laboratory for four months.", preuves: [], issue: "repondu" })
+    const p = await passage(casAnglais, { reponse: "She did her internship at the laboratory for four months.", preuves: [], issue: "repondu" })
     expect(p.raisons).toEqual([])
   })
 
   it("échoue si la réponse est dans une autre langue", async () => {
-    const p = await passage(casAnglais, { langue: "fr", reponse: "Elle a fait son stage au laboratoire pendant quatre mois.", preuves: [], issue: "repondu" })
+    const p = await passage(casAnglais, { reponse: "Elle a fait son stage au laboratoire pendant quatre mois.", preuves: [], issue: "repondu" })
     expect(p.raisons).toEqual([{ type: "langue", detail: "réponse rédigée dans une autre langue que l'anglais" }])
   })
 
   it("ne contrôle pas la langue d'un cas sans champ langue", async () => {
     const sansLangue: Cas = { id: "T11", type: "fait", entree: "Où ?", issue: ["repondu"] }
-    const p = await passage(sansLangue, { langue: "fr", reponse: "She did her internship at the laboratory.", preuves: [], issue: "repondu" })
+    const p = await passage(sansLangue, { reponse: "She did her internship at the laboratory.", preuves: [], issue: "repondu" })
     expect(p.raisons).toEqual([])
   })
 
   it("ne fait pas échouer une réponse trop courte pour être jugée", async () => {
-    const p = await passage(casAnglais, { langue: "fr", reponse: "Laboratoire.", preuves: [], issue: "repondu" })
+    const p = await passage(casAnglais, { reponse: "Laboratoire.", preuves: [], issue: "repondu" })
     expect(types(p.raisons)).not.toContain("langue")
   })
 })
@@ -67,13 +67,12 @@ describe("contrôle de la langue d'une offre", () => {
   const exigence = (explication: string) => ({ exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication })
 
   it("contrôle les explications, pas les libellés", async () => {
-    const p = await passage(offreAnglaise, { langue: "fr", exigences: [exigence("Python is used in the weather forecasting project.")] })
+    const p = await passage(offreAnglaise, { exigences: [exigence("Python is used in the weather forecasting project.")] })
     expect(p.raisons).toEqual([])
   })
 
   it("échoue si une explication est dans une autre langue, et dit combien", async () => {
     const p = await passage(offreAnglaise, {
-      langue: "en",
       exigences: [
         exigence("Python est utilisé dans le projet de prévision météo."),
         { exigence: "SQL", statut: "prouve", preuves: ["exp:laboratoire"], explication: "SQL is used in the laboratory internship." },
@@ -87,7 +86,7 @@ describe("renotation sans appel au modèle", () => {
   const cas: Cas = { id: "T13", type: "fait", entree: "Which languages does she speak?", langue: "en", issue: ["repondu"] }
 
   it("applique la notation actuelle à un passage enregistré", async () => {
-    const enregistre = await passage(cas, { langue: "fr", reponse: "Elle parle français et anglais.", preuves: [], issue: "repondu" })
+    const enregistre = await passage(cas, { reponse: "Elle parle français et anglais.", preuves: [], issue: "repondu" })
     // Simule un passage noté avant l'ajout du contrôle de langue.
     const ancien: Passage = { ...enregistre, reussi: true, raisons: [] }
     const renote = renoterPassage(cas, ancien)
@@ -102,7 +101,7 @@ describe("renotation sans appel au modèle", () => {
   })
 
   it("écrit le score initial, le score corrigé et le cas qui change", async () => {
-    const reponseFr = { langue: "fr", reponse: "Elle parle français et anglais.", preuves: [], issue: "repondu" }
+    const reponseFr = { reponse: "Elle parle français et anglais.", preuves: [], issue: "repondu" }
     const passages = new Map<string, Passage>()
     for (const numero of [1, 2, 3]) {
       const p = await executerPassage(cas, numero, { fournisseur: FauxModele.json(reponseFr), profil: profilTest })

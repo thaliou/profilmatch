@@ -159,7 +159,7 @@ function verifierExigence(
 export function verifierComparaison(comparaison: Comparaison, profil: Profil): ComparaisonVerifiee {
   const controle = controleVide()
   const exigences = comparaison.exigences.map((exigence) => verifierExigence(exigence, profil, controle))
-  return { langue: comparaison.langue, exigences, controle }
+  return { exigences, controle }
 }
 
 /** Vérifie une réponse à une question renvoyée par le modèle. */
@@ -180,7 +180,6 @@ export function verifierReponse(reponse: Reponse, profil: Profil): ReponseVerifi
   }
 
   return {
-    langue: reponse.langue,
     reponse: texte.texte,
     issue: reponse.issue,
     preuves: construireLiens(valides, profil),

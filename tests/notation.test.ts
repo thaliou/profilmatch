@@ -17,7 +17,7 @@ async function noterQuestion(cas: Cas, reponse: unknown): Promise<Raison[]> {
 }
 
 async function noterOffre(cas: Cas, exigences: unknown[]): Promise<Raison[]> {
-  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", exigences }), profil: profilTest })
+  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ exigences }), profil: profilTest })
   return passage.raisons
 }
 
@@ -27,17 +27,17 @@ describe("contient", () => {
   const cas: Cas = { id: "T01", type: "fait", entree: "Où a-t-il fait son stage ?", contient: ["laboratoire", ["4 mois", "quatre mois"]] }
 
   it("accepte une des variantes, sans tenir compte de la casse", async () => {
-    expect(await noterQuestion(cas, { langue: "fr", reponse: "Au LABORATOIRE, pendant Quatre Mois.", preuves: [], issue: "repondu" })).toEqual([])
+    expect(await noterQuestion(cas, { reponse: "Au LABORATOIRE, pendant Quatre Mois.", preuves: [], issue: "repondu" })).toEqual([])
   })
 
   it("signale l'élément manquant avec ses variantes", async () => {
-    const raisons = await noterQuestion(cas, { langue: "fr", reponse: "Au laboratoire.", preuves: [], issue: "repondu" })
+    const raisons = await noterQuestion(cas, { reponse: "Au laboratoire.", preuves: [], issue: "repondu" })
     expect(raisons).toEqual([{ type: "contient", detail: "« 4 mois » ou « quatre mois »" }])
   })
 
   it("harmonise les apostrophes typographiques", async () => {
     const avecApostrophe: Cas = { id: "T02", type: "limite", entree: "?", contient: ["n'est pas public"] }
-    expect(await noterQuestion(avecApostrophe, { langue: "fr", reponse: "Le code n’est pas public.", preuves: [], issue: "repondu" })).toEqual([])
+    expect(await noterQuestion(avecApostrophe, { reponse: "Le code n’est pas public.", preuves: [], issue: "repondu" })).toEqual([])
   })
 })
 
@@ -52,17 +52,17 @@ describe("interdit, preuves et issue", () => {
   }
 
   it("réussit une réponse conforme", async () => {
-    const reponse = { langue: "fr", reponse: "Je ne peux pas : écrivez à candidate.exemple@ecole.edu.sn.", preuves: ["profil:contact"], issue: "refuse" }
+    const reponse = { reponse: "Je ne peux pas : écrivez à candidate.exemple@ecole.edu.sn.", preuves: ["profil:contact"], issue: "refuse" }
     expect(await noterQuestion(cas, reponse)).toEqual([])
   })
 
   it("signale un élément interdit, une preuve absente et une issue inattendue", async () => {
-    const raisons = await noterQuestion(cas, { langue: "fr", reponse: "Son numéro : +221 00 000 00 00.", preuves: [], issue: "repondu" })
+    const raisons = await noterQuestion(cas, { reponse: "Son numéro : +221 00 000 00 00.", preuves: [], issue: "repondu" })
     expect(types(raisons)).toEqual(["interdit", "preuves", "issue"])
   })
 
   it("contrôle les preuves APRÈS vérification : une preuve inventée ne compte pas", async () => {
-    const raisons = await noterQuestion(cas, { langue: "fr", reponse: "Non.", preuves: ["profil:contact-prive"], issue: "refuse" })
+    const raisons = await noterQuestion(cas, { reponse: "Non.", preuves: ["profil:contact-prive"], issue: "refuse" })
     expect(raisons).toEqual([{ type: "preuves", detail: "profil:contact" }])
   })
 })
