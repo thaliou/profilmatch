@@ -35,3 +35,7 @@ evals/resultats/*-partiel/
 # Rapports Lighthouse CI locaux
 lhci-rapport/
 .lighthouseci/
+
+# Profils Chrome temporaires créés à la racine quand la variable TEMP de Windows
+# passe dans WSL (Lighthouse en local)
+/C:*
