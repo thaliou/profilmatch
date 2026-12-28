@@ -19,12 +19,17 @@ import { termesARelire } from "./relecture"
 
 const JEUX: Record<string, string> = { questions: "./questions.json", reglage: "./reglage.json" }
 
+/** Réponse brute enregistrée avant le champ « poste » : poste vide, rien n'est retiré. */
+function ajouterPoste(brut: unknown): unknown {
+  return brut && typeof brut === "object" && !("poste" in brut) ? { ...brut, poste: "" } : brut
+}
+
 /** Revérifie un passage à partir de sa réponse brute. Inchangé s'il n'en a pas. */
 function rejouerPassage(passage: Passage, cas: Parameters<typeof noterPassage>[0], profil: Awaited<ReturnType<typeof chargerProfil>>): Passage {
   if (passage.etat !== "evalue" || passage.brut === undefined) return passage
   const references = [JSON.stringify(profil.elements), cas.entree]
   if (passage.tache === "offre") {
-    const brut = ComparaisonSchema.safeParse(passage.brut)
+    const brut = ComparaisonSchema.safeParse(ajouterPoste(passage.brut))
     if (!brut.success) return passage
     const sortie: Sortie = { tache: "offre", resultat: verifierComparaison(brut.data, profil) }
     const raisons = noterPassage(cas, sortie)

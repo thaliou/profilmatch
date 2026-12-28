@@ -1,3 +1,4 @@
+import { recopieLePoste } from "./intitule"
 import { detecterLangue, type Langue } from "./langue"
 import type { Profil } from "./profil"
 import type {
@@ -82,7 +83,7 @@ export function supprimerAdresses(texte: string): { texte: string; supprimees: n
 // --- Preuves -----------------------------------------------------------------
 
 function controleVide(): Controle {
-  return { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 }
+  return { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 }
 }
 
 /** Sépare les identifiants connus (sans doublon) des inconnus. */
@@ -159,8 +160,14 @@ function verifierExigence(
 /** Vérifie une comparaison d'offre renvoyée par le modèle. */
 export function verifierComparaison(comparaison: Comparaison, profil: Profil): ComparaisonVerifiee {
   const controle = controleVide()
-  const exigences = comparaison.exigences.map((exigence) => verifierExigence(exigence, profil, controle))
-  return { langue: comparaison.langue, exigences, controle }
+  const poste = supprimerAdresses(comparaison.poste)
+  controle.adressesSupprimees += poste.supprimees
+  // Seul changement : l'exigence qui recopie l'intitulé du poste est retirée ;
+  // aucun autre statut n'est modifié.
+  const gardees = comparaison.exigences.filter((e) => !recopieLePoste(e.exigence, poste.texte))
+  controle.intitulesRetires = comparaison.exigences.length - gardees.length
+  const exigences = gardees.map((exigence) => verifierExigence(exigence, profil, controle))
+  return { langue: comparaison.langue, poste: poste.texte, exigences, controle }
 }
 
 // --- Contact -----------------------------------------------------------------

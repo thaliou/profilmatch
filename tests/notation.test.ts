@@ -17,7 +17,7 @@ async function noterQuestion(cas: Cas, reponse: unknown): Promise<Raison[]> {
 }
 
 async function noterOffre(cas: Cas, exigences: unknown[]): Promise<Raison[]> {
-  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", exigences }), profil: profilTest })
+  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", poste: "", exigences }), profil: profilTest })
   return passage.raisons
 }
 

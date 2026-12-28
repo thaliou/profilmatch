@@ -23,6 +23,7 @@ const PreuvesSchema = z.array(z.string()).describe("Identifiants d'éléments du
 
 export const ComparaisonSchema = z.strictObject({
   langue: LangueSchema,
+  poste: z.string().describe("Intitulé du poste tel qu’écrit dans l’offre, ou chaîne vide s’il n’y en a pas.".replace(/’/g,"'")),
   exigences: z
     .array(
       z.strictObject({
@@ -60,6 +61,8 @@ export type Controle = {
   statutsCorriges: number
   /** Adresses web écrites par le modèle et supprimées. */
   adressesSupprimees: number
+  /** Exigences retirées : un intitulé de poste qui recopie le champ « poste ». */
+  intitulesRetires: number
 }
 
 export type ExigenceVerifiee = {
@@ -73,7 +76,13 @@ export type ExigenceVerifiee = {
   corrections: string[]
 }
 
-export type ComparaisonVerifiee = { langue: Langue; exigences: ExigenceVerifiee[]; controle: Controle }
+export type ComparaisonVerifiee = {
+  langue: Langue
+  /** Intitulé du poste, affiché comme du texte ; chaîne vide s'il n'y en a pas. */
+  poste: string
+  exigences: ExigenceVerifiee[]
+  controle: Controle
+}
 
 export type ReponseVerifiee = {
   langue: Langue

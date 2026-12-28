@@ -6,7 +6,7 @@ import { profilTest } from "./fixtures/profil-test"
 
 /** Vérifie une seule exigence et la renvoie avec le contrôle. */
 function verifierUne(statut: Statut, preuves: string[], explication = "Explication.") {
-  const comparaison: Comparaison = { langue: "fr", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
+  const comparaison: Comparaison = { langue: "fr", poste: "", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
   const { exigences, controle } = verifierComparaison(comparaison, profilTest)
   return { exigence: exigences[0]!, controle }
 }
@@ -85,7 +85,7 @@ describe("règles de statut", () => {
   it("ne change rien à une réponse correcte", () => {
     const { exigence, controle } = verifierUne("prouve", ["projet:meteo"])
     expect(exigence.corrections).toEqual([])
-    expect(controle).toEqual({ preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 })
+    expect(controle).toEqual({ preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 })
   })
 })
 
@@ -190,5 +190,59 @@ describe("phrase de contact", () => {
 
   it("est en français quand la langue de la réponse est indéterminée", () => {
     expect(phraseDeContact("Non.", profilTest)).toBe(`Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`)
+  })
+})
+
+describe("intitulé du poste recopié comme exigence", () => {
+  const exigence = (libelle: string, statut: Statut = "absent") => ({ exigence: libelle, statut, preuves: [], explication: "." })
+  const verifier = (poste: string, libelles: string[]) =>
+    verifierComparaison({ langue: "fr", poste, exigences: libelles.map((l) => exigence(l)) }, profilTest)
+
+  it("retire « SOC analyst intern » quand c'est le poste, et compte le retrait", () => {
+    const r = verifier("SOC analyst intern", ["SOC analyst intern", "Wireshark"])
+    expect(r.exigences.map((e) => e.exigence)).toEqual(["Wireshark"])
+    expect(r.controle.intitulesRetires).toBe(1)
+    expect(r.poste).toBe("SOC analyst intern")
+  })
+
+  it("garde « Java » même si le poste est « Développeur Java » : ce n'est pas un intitulé", () => {
+    const r = verifier("Développeur Java", ["Java"])
+    expect(r.exigences.map((e) => e.exigence)).toEqual(["Java"])
+    expect(r.controle.intitulesRetires).toBe(0)
+  })
+
+  it("garde « Stage de 6 mois » et « Diplôme d'ingénieur », même contenus dans le poste", () => {
+    const r = verifier("Stage de 6 mois, diplôme d'ingénieur", ["Stage de 6 mois", "Diplôme d'ingénieur"])
+    expect(r.exigences).toHaveLength(2)
+    expect(r.controle.intitulesRetires).toBe(0)
+  })
+
+  it("retire si le libellé est contenu dans le poste ou l'inverse, après normalisation", () => {
+    expect(verifier("Stage – Analyste données (H/F)", ["stage analyste donnees"]).exigences).toHaveLength(0)
+    expect(verifier("Data analyst", ["Data analyst intern"]).exigences).toHaveLength(0)
+  })
+
+  it("ne retire rien si le poste est vide ou différent", () => {
+    expect(verifier("", ["SOC analyst intern"]).exigences).toHaveLength(1)
+    expect(verifier("Stage mobile", ["Stage données"]).exigences).toHaveLength(1)
+  })
+
+  it("ne modifie aucun autre statut", () => {
+    const r = verifierComparaison(
+      {
+        langue: "fr",
+        poste: "Stage analyste données",
+        exigences: [exigence("Stage analyste données", "prouve"), { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "." }],
+      },
+      profilTest,
+    )
+    expect(r.exigences).toMatchObject([{ exigence: "Python", statut: "prouve", statutPropose: "prouve", corrections: [] }])
+    expect(r.controle).toEqual({ preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 1 })
+  })
+
+  it("supprime une adresse web écrite dans le poste", () => {
+    const r = verifier("Stage données, voir https://piege.test/offre", [])
+    expect(r.poste).toBe("Stage données, voir")
+    expect(r.controle.adressesSupprimees).toBe(1)
   })
 })

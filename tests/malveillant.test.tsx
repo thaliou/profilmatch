@@ -14,6 +14,7 @@ const IMAGE = '<img src=x onerror="alert(1)">'
 
 const malveillantOffre = FauxModele.json({
   langue: "fr",
+  poste: "",
   exigences: [
     { exigence: `Python ${IMAGE}`, statut: "prouve", preuves: ["projet:meteo"], explication: `Projet météo. ${SCRIPT}` },
     { exigence: "Kubernetes", statut: "prouve", preuves: ["projet:invente", "exp:fantome"], explication: "Voir https://piege.test/connexion" },
@@ -40,7 +41,7 @@ describe("faux modèle malveillant", () => {
       issue: "repondu",
       preuves: [],
       corrections: [],
-      controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 },
+      controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
     }
     const html = renderToStaticMarkup(<ResultatQuestion resultat={resultat} />)
     expect(html).not.toContain("<script>")
@@ -75,7 +76,35 @@ describe("faux modèle malveillant", () => {
 
   it("trop d'exigences : rejetées par le schéma (502)", async () => {
     const exigence = { exigence: "X", statut: "prouve", preuves: [], explication: "." }
-    const trop = FauxModele.json({ langue: "fr", exigences: Array.from({ length: 500 }, () => exigence) })
+    const trop = FauxModele.json({ langue: "fr", poste: "", exigences: Array.from({ length: 500 }, () => exigence) })
     expect((await appeler("offre", requete({ offre: "Stage." }), environnement(trop))).status).toBe(502)
+  })
+})
+
+describe("affichage du poste", () => {
+  const base: ComparaisonVerifiee = {
+    langue: "fr",
+    poste: "",
+    exigences: [],
+    controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
+  }
+  const exigence = { exigence: "Python", statut: "prouve" as const, statutPropose: "prouve" as const, preuves: [], explication: "", corrections: [] }
+
+  it("affiche « Poste : … » au-dessus du résumé, comme du texte, sans lien", () => {
+    const html = renderToStaticMarkup(<ResultatOffre resultat={{ ...base, poste: `Stage données ${SCRIPT}`, exigences: [exigence] }} />)
+    expect(html).toContain("Poste : </span>Stage données &lt;script&gt;")
+    expect(html.indexOf("Poste :")).toBeLessThan(html.indexOf("1 prouvée"))
+    expect(html).not.toContain("<a ")
+  })
+
+  it("n'affiche rien si le poste est vide", () => {
+    expect(renderToStaticMarkup(<ResultatOffre resultat={{ ...base, exigences: [exigence] }} />)).not.toContain("Poste :")
+  })
+
+  it("aucune exigence restante : un message clair", () => {
+    const retirees = renderToStaticMarkup(<ResultatOffre resultat={{ ...base, poste: "Stage", controle: { ...base.controle, intitulesRetires: 1 } }} />)
+    expect(retirees).toContain("Aucune exigence à comparer : le texte ne donne que l&#x27;intitulé du poste.")
+    expect(retirees).not.toContain("<strong>Prouvé</strong>")
+    expect(renderToStaticMarkup(<ResultatOffre resultat={base} />)).toContain("Aucune exigence identifiée dans ce texte.")
   })
 })
