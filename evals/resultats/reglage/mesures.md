@@ -150,7 +150,32 @@ Sur les mesures existantes, sans appel : départ **18**, **f 22**, g 10 réponse
 3. au moins **64 passages réussis sur 72** (f : 66 après la correction de R04). Cette marge de 2 couvre le hasard du
    modèle : h n'a pas à faire mieux que f, seulement pas nettement moins bien.
 
+## h (intitulé du poste) : résultat, retiré
+
+Commit mesuré `d895f5c` (h ajouté à f), dossier `2026-12-28-gemini-3.5-flash-lite-h-intitule/`. Mesure au premier plan,
+en quatre morceaux de 6 cas dans le même dossier, puis une reprise sur le jeu entier ; 3 erreurs HTTP 503 rejouées.
+
+| | f | h | Règle | |
+|---|---|---|---|---|
+| Réponses avec un intitulé de poste en exigence | 22 | **21** | 11 ou moins | ❌ |
+| Faux « prouvé » | 0 | 0 | 0 | ✅ |
+| Passages réussis | 66 / 72 | 68 / 72 | 64 ou plus | ✅ |
+| Cas réussis | 21 / 24 | 22 / 24 | — | |
+
+**Retiré** (`bdfd16b`) : la consigne ne fait presque pas baisser l'indicateur (22 → 21). Le modèle continue de relever
+« Stage analyste données », « Stage apprentissage automatique », « Stage données », « SOC analyst intern », « Stage
+informatique décisionnelle »… Les passages réussis montent (68 contre 66), mais ce n'est pas l'objet de h, et l'écart
+reste dans la marge du hasard.
+
+`npm run evals:comparer` indique « GARDER », car il applique la règle générale (total en hausse, aucun faux « prouvé ») ;
+la règle propre à h, écrite avant la mesure, l'emporte.
+
+Incident d'outillage : le premier morceau (`--cas R01…R06`) avait créé `meta.json` avec ces 6 cas seulement et le
+marquait « partielle » ; la comparaison et le rapport ne voyaient alors que 6 cas. Corrigé par `99c8f23`
+(`evals/dossier.ts`, hors du code mesuré) : la liste s'étend à chaque reprise. Une dernière reprise, sans appel, a
+régénéré `meta.json` et le rapport (24 cas). Aucune réponse n'était perdue.
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
-503 rejouées) = **160 appels**. Aucune erreur 429.
+503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) = **235 appels**. Aucune erreur 429.
