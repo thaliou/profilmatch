@@ -47,6 +47,7 @@ const offre: Cas = {
 
 const exigence = (libelle: string, statut: Statut, statutPropose: Statut = statut): ExigenceVerifiee => ({
   exigence: libelle,
+  competence: "",
   statut,
   statutPropose,
   preuves: [],
@@ -71,7 +72,7 @@ function mesureOffre(nom: string, exigences: ExigenceVerifiee[], reussi = false)
         resultat: {
           langue: "fr",
           exigences,
-          controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 },
+          controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, preuvesAjoutees: 0 },
         },
       },
     })

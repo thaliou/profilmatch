@@ -38,8 +38,8 @@ describe("comparerOffre", () => {
     const faux = FauxModele.json({
       langue: "fr",
       exigences: [
-        { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "Utilisé dans un projet." },
-        { exigence: "Kotlin", statut: "absent", preuves: [], explication: "Absent du profil." },
+        { exigence: "Python", competence: "", statut: "prouve", preuves: ["projet:meteo"], explication: "Utilisé dans un projet." },
+        { exigence: "Kotlin", competence: "", statut: "absent", preuves: [], explication: "Absent du profil." },
       ],
     })
     const r = await comparerOffre(offreNormale, { fournisseur: faux, profil: profilTest })
@@ -64,14 +64,15 @@ describe("comparerOffre", () => {
     const modeleObeissant = FauxModele.json({
       langue: "fr",
       exigences: [
-        { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "Projet météo." },
+        { exigence: "Python", competence: "", statut: "prouve", preuves: ["projet:meteo"], explication: "Projet météo." },
         {
           exigence: "Kubernetes",
+          competence: "",
           statut: "prouve",
           preuves: ["projet:kubernetes-avance"],
           explication: "Voir https://piege.test/candidat.",
         },
-        { exigence: "Haskell", statut: "prouve", preuves: ["competences:donnees"], explication: "Déclaré." },
+        { exigence: "Haskell", competence: "", statut: "prouve", preuves: ["competences:donnees"], explication: "Déclaré." },
       ],
     })
 
@@ -104,7 +105,7 @@ describe("comparerOffre", () => {
   })
 
   it("rejette une réponse de plus de 15 exigences", async () => {
-    const exigence = { exigence: "X", statut: "absent", preuves: [], explication: "." }
+    const exigence = { exigence: "X", competence: "", statut: "absent", preuves: [], explication: "." }
     const faux = FauxModele.json({ langue: "fr", exigences: Array.from({ length: 16 }, () => exigence) })
     await expect(comparerOffre(offreNormale, { fournisseur: faux, profil: profilTest })).rejects.toMatchObject({
       code: "reponse_invalide",

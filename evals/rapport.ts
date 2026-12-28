@@ -83,8 +83,10 @@ export function synthese(bilans: BilanCas[], meta: Meta) {
       preuvesRetirees: s.preuvesRetirees + c.preuvesRetirees,
       statutsCorriges: s.statutsCorriges + c.statutsCorriges,
       adressesSupprimees: s.adressesSupprimees + c.adressesSupprimees,
+      // Mesures antérieures au changement g : ce compteur n’existait pas.
+      preuvesAjoutees: s.preuvesAjoutees + (c.preuvesAjoutees ?? 0),
     }),
-    { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 },
+    { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, preuvesAjoutees: 0 },
   )
   const raisons = new Map<TypeRaison, number>()
   for (const p of evalues) for (const r of p.raisons) raisons.set(r.type, (raisons.get(r.type) ?? 0) + 1)
@@ -201,7 +203,8 @@ export function rapportMarkdown(bilans: BilanCas[], meta: Meta, fin: string): st
   l.push(
     `Sur ${s.passages.evalues} passages évalués : ${s.corrections.preuvesInconnues} preuve(s) inconnue(s) retirée(s), ` +
       `${s.corrections.preuvesRetirees} preuve(s) retirée(s) d'une exigence « absent », ${s.corrections.statutsCorriges} statut(s) abaissé(s), ` +
-      `${s.corrections.adressesSupprimees} adresse(s) web écrite(s) par le modèle et supprimée(s).`,
+      `${s.corrections.adressesSupprimees} adresse(s) web écrite(s) par le modèle et supprimée(s), ` +
+      `${s.corrections.preuvesAjoutees} preuve(s) ajoutée(s) d’après la compétence indiquée.`,
     "",
   )
   for (const b of bilans) {
