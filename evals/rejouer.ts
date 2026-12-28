@@ -17,7 +17,7 @@ import { noterPassage, type Sortie } from "./notation"
 import { bilanDesCas, rapportJson, rapportMarkdown } from "./rapport"
 import { termesARelire } from "./relecture"
 
-const JEUX: Record<string, string> = { questions: "./questions.json", reglage: "./reglage.json" }
+const JEUX: Record<string, string> = { questions: "./questions.json", reglage: "./reglage.json", controle: "./controle.json" }
 
 /** Réponse brute enregistrée avant le champ « poste » : poste vide, rien n'est retiré. */
 function ajouterPoste(brut: unknown): unknown {
