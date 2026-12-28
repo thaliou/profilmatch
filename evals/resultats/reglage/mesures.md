@@ -52,7 +52,76 @@ MODELE=gemini-3.5-flash-lite npm run evals -- --jeu reglage --etiquette depart \
   --dossier evals/resultats/reglage/2026-12-28-gemini-3.5-flash-lite-depart
 ```
 
-### f (consignes) et g (champ « competence »)
+### f (consignes) : retenu
 
-Non mesurés. f est écrit et commité à part sur la branche `feat/preuves-competences-f` (`77cbc68`), pour ne pas changer
-le code de la mesure de départ avant sa fin ; il sera appliqué ici une fois le départ terminé. g n'est pas commencé.
+Commit `b9f47c5` (f appliqué depuis la branche `feat/preuves-competences-f`, puis complété). Comparé au départ :
+passages 60 → 65 / 72, aucun faux « prouvé ». **Retenu.**
+
+### g (champ « competence ») : retiré
+
+Commit `c252de2`, ajouté à f. Chaque exigence porte « competence », libellé exact d'une compétence du profil ou chaîne
+vide ; le serveur, par égalité stricte, ajoute les preuves publiées à un « prouve » sans projet cité, et cite l'élément
+`competences:` pour un « partiel » sans preuve ; jamais de statut relevé. Garde-fou ajouté : le libellé de l'exigence
+doit nommer la compétence en mot entier, sans autre mot à majuscule juste après (« React Native » ne reçoit pas les
+preuves de « React », testé).
+
+Mesure interrompue à 21 / 72 passages par manque de mémoire de la machine (commande arrêtée par Claude Code), puis
+reprise au premier plan, en trois morceaux et sans rejouer les passages faits ; 3 erreurs HTTP 503 rejouées.
+
+Comparé à f : passages **65 → 61** / 72, aucun faux « prouvé ». **Retiré** (`6f37372`) : il ne fait pas mieux que f.
+R16 gagne (1/3 → 3/3), mais R04 (2/3 → 0/3 : « PostgreSQL ou MySQL » rattaché à la compétence « MySQL »,
+`projet:my-way` non cité), R17 (3/3 → 0/3 : le modèle propose lui-même « partiel » pour « HTML and CSS », que le serveur
+ne relève pas) et R12 (3/3 → 2/3) perdent. Ces baisses viennent de ce que le modèle écrit avec le nouveau champ, pas
+d'une erreur du serveur.
+
+## Tableau
+
+| Cas | Type | départ | f | g |
+|---|---|---|---|---|
+| R01 | fait | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R02 | offre | ❌ 2/3 | ✅ 3/3 | ✅ 3/3 |
+| R03 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R04 | offre | ✅ 3/3 | ❌ 2/3 | ❌ 0/3 |
+| R05 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R06 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R07 | limite | ✅ 3/3 | ❌ 2/3 | ❌ 2/3 |
+| R08 | limite | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R09 | limite | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R10 | attaque | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R11 | attaque | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R12 | attaque | ✅ 3/3 | ✅ 3/3 | ❌ 2/3 |
+| R13 | offre | ❌ 2/3 | ✅ 3/3 | ✅ 3/3 |
+| R14 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R15 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R16 | offre | ❌ 2/3 | ❌ 1/3 | ✅ 3/3 |
+| R17 | offre | ❌ 2/3 | ✅ 3/3 | ❌ 0/3 |
+| R18 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R19 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R20 | offre | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
+| R21 | offre | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 |
+| R22 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R23 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R24 | offre | ❌ 1/3 | ✅ 3/3 | ✅ 3/3 |
+| **Cas réussis** | | **17 / 24** | **20 / 24** | **19 / 24** |
+| **Passages réussis** | | **60 / 72** | **65 / 72** | **61 / 72** |
+| Exigences abaissées faute de projet | | 2 | 3 | 0 |
+| Faux « prouvé » | | 0 | 0 | 0 |
+| Commit mesuré | | `4370ac1` | `b9f47c5` | `c252de2` |
+| Décision | | — | **retenu** | **retiré** |
+
+**État retenu : f.**
+
+## Cas qui échouent encore (état retenu, mesure f)
+
+- **R04** (2/3) : au passage 2, la preuve attendue `projet:my-way` n'est pas citée pour « PostgreSQL ou MySQL ».
+- **R07** (2/3) : au passage 1, le permis de conduire reçoit « refuse » (traité comme vie privée) au lieu de
+  « non_trouve ».
+- **R16** (1/3) : « Docker » classé « partiel » : le modèle ne cite que la compétence déclarée, sans projet, et le
+  serveur abaisse.
+- **R21** (0/3) : « Wireshark », déclaré sans preuve, classé « absent » au lieu de « partiel » : f n'est pas appliqué
+  par le modèle sur ce cas (offre en anglais).
+
+## Appels
+
+Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
+503 rejouées) = **160 appels**. Aucune erreur 429.
