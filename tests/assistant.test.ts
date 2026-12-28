@@ -183,3 +183,13 @@ describe("langue de la réponse", () => {
     expect(construireConsignes("offre", profilTest)).toContain("remplis d'abord le champ « langue »")
   })
 })
+
+describe("preuves des compétences dans les consignes", () => {
+  it("demandent de lire donnees.preuves, de citer ces projets, et « partiel » si la liste est vide", () => {
+    const consignes = construireConsignes("offre", profilTest)
+    expect(consignes).toContain("lis ses preuves : si la liste n'est pas vide, cite ces identifiants")
+    expect(consignes).toContain("si la liste est vide, la compétence est déclarée sans preuve : « partiel » au plus")
+    // Le profil transmis au modèle contient bien les preuves.
+    expect(consignes).toContain('"preuves":{"Python":["projet:meteo"],"SQL":["exp:laboratoire"],"R":[]}')
+  })
+})
