@@ -5,6 +5,8 @@
 // Options :
 //   --jeu reglage     mesurer evals/reglage.json (réglages) ; exige --etiquette
 //                     et un dépôt sans modification non commitée
+//   --jeu controle    mesurer evals/controle.json (contrôle final sur des cas
+//                     inédits, lancé une seule fois) ; exige un dépôt commité
 //   --etiquette nom   nom de la mesure (« base », « a-langue »…)
 //   --cas F01,O02     quelques cas seulement (dossier « …-partiel », non versionné)
 //   --intervalle ms   attente entre deux appels (13 000 par défaut, quota gratuit)
@@ -25,7 +27,7 @@ import { etendreMeta } from "./dossier"
 import { bilanDesCas, rapportJson, rapportMarkdown } from "./rapport"
 
 const INTERVALLE_DEFAUT_MS = 13_000
-const JEUX = { questions: "./questions.json", reglage: "./reglage.json" } as const
+const JEUX = { questions: "./questions.json", reglage: "./reglage.json", controle: "./controle.json" } as const
 
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
 
@@ -89,6 +91,9 @@ async function main() {
     if (!etiquette) throw new Error("--jeu reglage exige --etiquette (ex. base, a-langue).")
     if (code.endsWith("+modifié")) throw new Error("Commitez d'abord : chaque mesure de réglage doit correspondre à un commit.")
   }
+  if (nomJeu === "controle" && code.endsWith("+modifié")) {
+    throw new Error("Commitez d'abord : le contrôle final doit correspondre à un commit.")
+  }
 
   const questionsBrut = await readFile(new URL(JEUX[nomJeu], import.meta.url), "utf8")
   const jeu = JeuEvaluationSchema.parse(JSON.parse(questionsBrut))
@@ -102,7 +107,7 @@ async function main() {
   const profil = await chargerProfil()
 
   const debut = new Date().toISOString()
-  const sousDossier = nomJeu === "reglage" ? "reglage/" : ""
+  const sousDossier = nomJeu === "questions" ? "" : `${nomJeu}/`
   const nomDossier = [debut.slice(0, 10), fournisseur.nom, etiquette, partiel ? "partiel" : undefined].filter(Boolean).join("-")
   const dossier = values.dossier ?? fileURLToPath(new URL(`./resultats/${sousDossier}${nomDossier}`, import.meta.url))
   const empreintes = calculerEmpreintes(fournisseur.nom, profil, questionsBrut, await codeDeReprise(dossier, code))

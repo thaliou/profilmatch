@@ -11,7 +11,7 @@ import { lirePassages, type Meta } from "./execution"
 
 async function charger(dossier: string): Promise<Mesure> {
   const meta = JSON.parse(await readFile(path.join(dossier, "meta.json"), "utf8")) as Meta
-  const fichier = meta.jeu === "reglage" ? "./reglage.json" : "./questions.json"
+  const fichier = `./${meta.jeu ?? "questions"}.json`
   const jeu = JeuEvaluationSchema.parse(JSON.parse(await readFile(new URL(fichier, import.meta.url), "utf8")))
   const cas = jeu.cas.filter((c) => meta.cas.includes(c.id))
   return mesure(meta.etiquette ?? path.basename(dossier), meta, cas, await lirePassages(dossier))
