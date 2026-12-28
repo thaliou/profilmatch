@@ -24,6 +24,16 @@ export function resumeStatuts(exigences: Pick<ExigenceVerifiee, "statut">[]): st
     .join(", ")
 }
 
+/**
+ * Message quand aucune exigence ne reste : l'offre ne donnait que l'intitulé
+ * du poste (exigences retirées par le serveur), ou aucune exigence du tout.
+ */
+export function messageSansExigence(intitulesRetires: number): string {
+  return intitulesRetires > 0
+    ? "Aucune exigence à comparer : le texte ne donne que l'intitulé du poste. Collez l'offre complète, avec les compétences demandées."
+    : "Aucune exigence identifiée dans ce texte. Collez une offre qui décrit les compétences demandées."
+}
+
 /** Exigences groupées par statut, dans l'ordre prouvé, partiel, absent ; groupes vides omis. */
 export function grouperParStatut<T extends Pick<ExigenceVerifiee, "statut">>(exigences: T[]): { statut: Statut; exigences: T[] }[] {
   return ORDRE_STATUTS.map((statut) => ({ statut, exigences: exigences.filter((e) => e.statut === statut) })).filter(

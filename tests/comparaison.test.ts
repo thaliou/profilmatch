@@ -70,8 +70,9 @@ function mesureOffre(nom: string, exigences: ExigenceVerifiee[], reussi = false)
         tache: "offre",
         resultat: {
           langue: "fr",
+          poste: "",
           exigences,
-          controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 },
+          controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
         },
       },
     })
