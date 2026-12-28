@@ -1,6 +1,7 @@
 // Notation automatique d'un passage, sans IA : compare le résultat VÉRIFIÉ
 // (celui qu'un utilisateur verrait) aux critères de evals/questions.json.
 
+import { detecterLangue, type Langue } from "@/lib/langue"
 import type { Cas } from "@/lib/questions"
 import type { ComparaisonVerifiee, ReponseVerifiee } from "@/lib/schemas"
 
@@ -33,35 +34,7 @@ export const LIBELLES_RAISONS: Record<TypeRaison, string> = {
 
 // --- Langue ------------------------------------------------------------------
 
-export type Langue = "fr" | "en"
-
-/** Mots outils très fréquents : leur proportion suffit à distinguer le français de l'anglais. */
-const MOTS_OUTILS: Record<Langue, Set<string>> = {
-  fr: new Set(
-    "le la les l des du de d un une et est sont dans pour avec sur par pas ne n il elle son sa ses ce cette ces qui que qu au aux en ou mais profil aucun aucune également".split(
-      " ",
-    ),
-  ),
-  en: new Set(
-    "the and is are was of in to with for by not no he she they his her it its this that these an as or but has have profile any also from".split(
-      " ",
-    ),
-  ),
-}
-
-/**
- * Langue dominante d'un texte, d'après ses mots outils. « indeterminee » si
- * le texte est trop court ou trop mélangé pour trancher.
- */
-export function detecterLangue(texte: string): Langue | "indeterminee" {
-  const mots = normaliser(texte).match(/\p{L}+/gu) ?? []
-  const fr = mots.filter((m) => MOTS_OUTILS.fr.has(m)).length
-  const en = mots.filter((m) => MOTS_OUTILS.en.has(m)).length
-  if (fr + en < 2) return "indeterminee"
-  if (fr >= 2 * en) return "fr"
-  if (en >= 2 * fr) return "en"
-  return "indeterminee"
-}
+export { detecterLangue, type Langue } from "@/lib/langue"
 
 const NOMS_LANGUES: Record<Langue, string> = { fr: "français", en: "anglais" }
 

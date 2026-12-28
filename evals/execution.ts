@@ -29,7 +29,15 @@ export type Passage = {
   aRelire?: ARelire
 }
 
-export type Empreintes = { modele: string; consignes: string; profil: string; questions: string }
+export type Empreintes = {
+  modele: string
+  consignes: string
+  profil: string
+  /** Empreinte du jeu mesuré (questions.json ou reglage.json). */
+  questions: string
+  /** Commit du code mesuré : une reprise refuse un autre code. */
+  code?: string
+}
 
 /** Codes d'erreur comptés à part : le modèle n'a pas pu répondre. */
 const CODES_TECHNIQUES = new Set(["http", "reseau", "delai", "configuration"])
@@ -44,12 +52,13 @@ export function empreinteConsignes(): string {
   return empreinte(construireConsignes("offre", profilVide) + "\n" + construireConsignes("question", profilVide))
 }
 
-export function calculerEmpreintes(modele: string, profil: Profil, questionsBrut: string): Empreintes {
+export function calculerEmpreintes(modele: string, profil: Profil, questionsBrut: string, code?: string): Empreintes {
   return {
     modele,
     consignes: empreinteConsignes(),
     profil: empreinte(JSON.stringify(profil.elements)),
     questions: empreinte(questionsBrut),
+    ...(code ? { code } : {}),
   }
 }
 
@@ -118,7 +127,16 @@ export async function executerPassage(cas: Cas, numero: number, deps: Dependance
 const FICHIER_PASSAGES = "passages.jsonl"
 const FICHIER_META = "meta.json"
 
-export type Meta = { debut: string; empreintes: Empreintes; cas: string[]; partiel: boolean }
+export type Meta = {
+  debut: string
+  empreintes: Empreintes
+  cas: string[]
+  partiel: boolean
+  /** Jeu mesuré : « questions » (évaluation) ou « reglage ». Absent : questions. */
+  jeu?: string
+  /** Nom de la mesure dans une série de réglages (« base », « a-langue »…). */
+  etiquette?: string
+}
 
 /** Derniers passages connus, par cas et numéro (une erreur technique peut être rejouée). */
 export async function lirePassages(dossier: string): Promise<Map<string, Passage>> {

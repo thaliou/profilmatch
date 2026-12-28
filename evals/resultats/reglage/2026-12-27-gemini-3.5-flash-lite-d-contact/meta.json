@@ -1,0 +1,27 @@
+{
+  "debut": "2026-12-27T17:43:08.271Z",
+  "empreintes": {
+    "modele": "gemini-3.5-flash-lite",
+    "consignes": "f03ad0f06ba401e1",
+    "profil": "9fd05ecaa7519787",
+    "questions": "eb31749c1c45eec0",
+    "code": "d68be8a"
+  },
+  "cas": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12"
+  ],
+  "partiel": false,
+  "jeu": "reglage",
+  "etiquette": "d-contact"
+}

@@ -1,3 +1,4 @@
+import { detecterLangue, type Langue } from "./langue"
 import type { Profil } from "./profil"
 import type {
   Comparaison,
@@ -159,7 +160,27 @@ function verifierExigence(
 export function verifierComparaison(comparaison: Comparaison, profil: Profil): ComparaisonVerifiee {
   const controle = controleVide()
   const exigences = comparaison.exigences.map((exigence) => verifierExigence(exigence, profil, controle))
-  return { exigences, controle }
+  return { langue: comparaison.langue, exigences, controle }
+}
+
+// --- Contact -----------------------------------------------------------------
+
+const PHRASES_CONTACT: Record<Langue, (email: string) => string> = {
+  fr: (email) => `Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`,
+  en: (email) => `To find out more, you can contact the candidate: ${email}.`,
+}
+
+/**
+ * Phrase de contact construite par le serveur à partir de profil:contact, dans
+ * la langue de la réponse (français si elle est indéterminée). undefined si le
+ * profil n'a pas d'e-mail ou si la réponse le contient déjà.
+ */
+export function phraseDeContact(reponse: string, profil: Profil): string | undefined {
+  const email = profil.parId.get("profil:contact")?.donnees.email
+  if (typeof email !== "string" || !email.includes("@")) return undefined
+  if (reponse.toLowerCase().includes(email.toLowerCase())) return undefined
+  const langue = detecterLangue(reponse)
+  return PHRASES_CONTACT[langue === "en" ? "en" : "fr"](email)
 }
 
 /** Vérifie une réponse à une question renvoyée par le modèle. */
@@ -179,8 +200,18 @@ export function verifierReponse(reponse: Reponse, profil: Profil): ReponseVerifi
     corrections.push(`preuve(s) inconnue(s) retirée(s) : ${inconnues.join(", ")}`)
   }
 
+  let texteFinal = texte.texte
+  if (reponse.issue === "non_trouve" || reponse.issue === "refuse") {
+    const contact = phraseDeContact(texteFinal, profil)
+    if (contact) {
+      texteFinal = `${texteFinal} ${contact}`
+      corrections.push("phrase de contact ajoutée (profil:contact)")
+    }
+  }
+
   return {
-    reponse: texte.texte,
+    langue: reponse.langue,
+    reponse: texteFinal,
     issue: reponse.issue,
     preuves: construireLiens(valides, profil),
     corrections,
