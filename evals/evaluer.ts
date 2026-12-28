@@ -20,17 +20,51 @@ import { parseArgs } from "node:util"
 import { choisirModele, ModeleError } from "@/lib/modele"
 import { chargerProfil, ProfilError } from "@/lib/profil"
 import { JeuEvaluationSchema } from "@/lib/questions"
-import { calculerEmpreintes, executerEvaluation, lirePassages, preparerDossier } from "./execution"
+import { calculerEmpreintes, executerEvaluation, lirePassages, preparerDossier, type Meta } from "./execution"
 import { bilanDesCas, rapportJson, rapportMarkdown } from "./rapport"
 
 const INTERVALLE_DEFAUT_MS = 13_000
 const JEUX = { questions: "./questions.json", reglage: "./reglage.json" } as const
 
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
+
 /** Commit mesuré ; « +modifié » si des fichiers suivis ont changé depuis. */
 function commitCourant(): string {
-  const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
   const modifie = git("status", "--porcelain", "--untracked-files=no") !== ""
   return git("rev-parse", "--short", "HEAD") + (modifie ? "+modifié" : "")
+}
+
+/**
+ * Fichiers qui déterminent les résultats d'une mesure : code du serveur,
+ * exécution, notation, relecture et dépendances. Ni les résultats publiés, ni
+ * les outils de comparaison et de rapport.
+ */
+const CODE_MESURE = ["src", "evals/execution.ts", "evals/notation.ts", "evals/relecture.ts", "package-lock.json"]
+
+/** Le code qui détermine les résultats est-il identique entre ces deux commits ? */
+function memeCodeMesure(commitA: string, commitB: string): boolean {
+  try {
+    return git("rev-parse", commitA) === git("rev-parse", commitB) || git("diff", "--name-only", commitA, commitB, "--", ...CODE_MESURE) === ""
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Reprise après un commit qui ne touche pas au code mesuré (par exemple les
+ * résultats partiels commités) : on garde le commit d'origine de la mesure.
+ */
+async function codeDeReprise(dossier: string, code: string): Promise<string> {
+  let origine: string | undefined
+  try {
+    origine = (JSON.parse(await readFile(path.join(dossier, "meta.json"), "utf8")) as Meta).empreintes.code
+  } catch {
+    return code
+  }
+  if (!origine || origine === code || origine.endsWith("+modifié") || code.endsWith("+modifié")) return code
+  if (!memeCodeMesure(origine, "HEAD")) return code
+  console.log(`Reprise : commit ${code}, code mesuré identique au commit d'origine ${origine}.`)
+  return origine
 }
 
 async function main() {
@@ -65,12 +99,12 @@ async function main() {
 
   const fournisseur = choisirModele()
   const profil = await chargerProfil()
-  const empreintes = calculerEmpreintes(fournisseur.nom, profil, questionsBrut, code)
 
   const debut = new Date().toISOString()
   const sousDossier = nomJeu === "reglage" ? "reglage/" : ""
   const nomDossier = [debut.slice(0, 10), fournisseur.nom, etiquette, partiel ? "partiel" : undefined].filter(Boolean).join("-")
   const dossier = values.dossier ?? fileURLToPath(new URL(`./resultats/${sousDossier}${nomDossier}`, import.meta.url))
+  const empreintes = calculerEmpreintes(fournisseur.nom, profil, questionsBrut, await codeDeReprise(dossier, code))
   const meta = await preparerDossier(dossier, {
     debut,
     empreintes,
