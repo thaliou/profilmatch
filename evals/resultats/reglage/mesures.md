@@ -63,7 +63,12 @@ Pour a, « sans » signifie le commit `d68be8a` (b, c et d retenus) ; « avec »
 - **e (preuves oubliées, côté serveur)** : retiré par la règle 2. Rejoué sans appel au modèle sur les réponses de la
   remesure de a : passages 35 → 35 / 36. e a ajouté 3 preuves oubliées (R04 : `projet:baliseia` pour « Python » ; R05 :
   `projet:gitops` pour « Kubernetes ou OpenShift ») et ramené les raisons d'échec de R05 passage 1 de 3 à 1, sans
-  régression, mais sans faire réussir de passage de plus. Annulé par `552e936` ; un `git revert 552e936` le rétablit.
+  régression, mais sans faire réussir de passage de plus. Annulé par `552e936`.
+
+  **e reste retiré** (décision du 28 décembre 2026) : sa règle cherche une technologie de projet comme mot entier dans
+  le libellé, sans vérifier que le libellé ne désigne pas autre chose. « React Native » contient « React » en mot
+  entier : une exigence « React Native » serait passée à « prouvé » avec `projet:my-way`, qui utilise React, pas React
+  Native. e pouvait donc créer un faux « prouvé », ce que la vérification doit justement empêcher.
 
 ## Échecs restants (état retenu, mesure a-langue-2)
 

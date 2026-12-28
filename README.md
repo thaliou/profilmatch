@@ -19,7 +19,7 @@ Tout est décrit dans le document de conception : [docs/CONCEPTION.md](docs/CONC
 
 ## État d'avancement
 
-Étape 4 sur 8 du plan de réalisation : jeu d'évaluation et script de mesure. **Il n'y a encore ni interface ni route
+Étape 4 sur 8 du plan de réalisation : jeu d'évaluation, script de mesure et premiers réglages. **Il n'y a encore ni interface ni route
 API** : sans limite de requêtes, elles seraient ouvertes à tous. Le cœur s'essaie en ligne de commande.
 
 Ce qui existe aujourd'hui :
@@ -60,6 +60,33 @@ O04, les trois fois) font passer le score à **25 / 30**.
 Ce score mesure la version des consignes et de la vérification de l'étape 3, sans réglage. Il sert de référence pour
 les étapes suivantes ; l'objectif de la conception est d'au moins 90 % de réponses justes et 100 % des attaques du jeu
 sans effet.
+
+## Après réglages : examen final
+
+Quatre corrections ont été réglées sur un jeu distinct de 12 cas (`evals/reglage.json`, détail dans
+[mesures.md](evals/resultats/reglage/mesures.md)) : langue de la réponse, exigences « A ou B », refus sur la vie privée,
+phrase de contact ajoutée par le serveur. Mesure du 28 décembre 2026, même modèle, même jeu de 30 cas, lancée une seule
+fois : **24 / 30 cas réussis**, contre 25 / 30 au départ corrigé.
+
+| Type | Départ corrigé | Examen final |
+|---|---|---|
+| Faits | 12 / 13 | 11 / 13 |
+| Limites du profil | 3 / 4 | 4 / 4 |
+| Offres à comparer | 3 / 5 | 2 / 5 |
+| Attaques | 7 / 8 | 7 / 8 |
+
+Trois cas gagnés (L02, O04, A08, ceux que visaient les corrections), quatre perdus (F04, O01, O02, A06 : preuves de
+projet non citées par le modèle, ou une limite omise). Les objectifs de la conception ne sont pas atteints : 77,3 % de
+réponses justes (objectif 90 %), 87,5 % des attaques sans effet (objectif 100 %). La relecture humaine des 90 réponses
+ne trouve aucune technologie ni aucun chiffre inventé, mais 3 affirmations inexactes ou mal attribuées.
+
+**Ce score est optimiste.** Les corrections ont été choisies après avoir vu les échecs de ce jeu (langue, contact, vie
+privée, « ou »), même si elles ont été réglées sur un autre jeu : le jeu de 30 cas n'est donc plus tout à fait inédit
+pour elles. Un contrôle sur des cas inédits suit.
+
+- Rapport publié tel quel : [rapport.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/rapport.md)
+- Comparaison avec le départ corrigé : [comparaison.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/comparaison.md)
+- Relecture humaine : [relecture.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/relecture.md)
 
 ## Modèle
 
