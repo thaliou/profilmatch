@@ -37,7 +37,11 @@ export const profilTest = analyserProfil({
       type: "competences",
       titre: "Compétences données",
       url: "https://exemple.test/#competences",
-      donnees: { liste: ["Python", "SQL", "R"] },
+      donnees: {
+        competences: ["Python", "SQL", "R"],
+        // Format publié par le portfolio : libellé exact → ids qui le prouvent ([] : sans preuve).
+        preuves: { Python: ["projet:meteo"], SQL: ["exp:laboratoire"], R: [] },
+      },
     },
     {
       id: "projet:meteo",

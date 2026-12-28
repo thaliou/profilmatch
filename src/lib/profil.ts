@@ -17,6 +17,13 @@ const ElementSchema = z.object({
   donnees: z.record(z.string(), z.unknown()),
 })
 
+/**
+ * Preuves d'un groupe de compétences (champ facultatif donnees.preuves) :
+ * libellé exact de la compétence → ids des éléments qui la prouvent ([] : sans
+ * preuve).
+ */
+const PreuvesSchema = z.record(z.string().min(1), z.array(IdentifiantSchema))
+
 const ProfilSchema = z
   .object({
     version: z.literal(1, { error: "seule la version 1 du format est prise en charge" }),
@@ -29,6 +36,29 @@ const ProfilSchema = z
         ctx.addIssue({ code: "custom", path: ["elements", i, "id"], message: `identifiant en double : ${element.id}` })
       }
       vus.add(element.id)
+    })
+
+    profil.elements.forEach((element, i) => {
+      if (element.type !== "competences" || element.donnees.preuves === undefined) return
+      const chemin = ["elements", i, "donnees", "preuves"]
+      const preuves = PreuvesSchema.safeParse(element.donnees.preuves)
+      if (!preuves.success) {
+        for (const issue of preuves.error.issues) {
+          ctx.addIssue({ code: "custom", path: [...chemin, ...issue.path], message: `preuves invalides : ${issue.message}` })
+        }
+        return
+      }
+      for (const [competence, ids] of Object.entries(preuves.data)) {
+        for (const id of ids) {
+          if (!vus.has(id)) {
+            ctx.addIssue({
+              code: "custom",
+              path: [...chemin, competence],
+              message: `preuve inconnue pour « ${competence} » : ${id}`,
+            })
+          }
+        }
+      }
     })
   })
 
