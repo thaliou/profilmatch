@@ -10,13 +10,13 @@ import {
   type Reponse,
   type ReponseVerifiee,
 } from "./schemas"
+import { LIMITES } from "./limites"
 import { verifierComparaison, verifierReponse } from "./verification"
 
 // Enchaînement d'une demande : contrôle de l'entrée, consignes + profil, appel
 // du modèle, contrôle de la réponse (docs/CONCEPTION.md, section 3).
 
-/** Longueurs maximales (docs/CONCEPTION.md, section 5). */
-export const LIMITES = { offre: 8_000, question: 500 } as const
+export { LIMITES } from "./limites"
 
 export class EntreeError extends Error {
   constructor(message: string) {

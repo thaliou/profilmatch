@@ -87,7 +87,50 @@ jobs:
         run: npm run build
 
   # ---------------------------------------------------------------------------
-  # Job 2 : recherche de secrets (clés d'API, jetons…) dans TOUT l'historique
+  # Job 2 : audit Lighthouse de la page (performance, accessibilité, bonnes
+  # pratiques, SEO), 0,9 minimum pour chaque catégorie (lighthouserc.json).
+  # Le site est servi par « next start » : il n'est pas statique. Aucune
+  # variable MODELE ni clé : l'audit ne déclenche aucun appel à une IA.
+  # ---------------------------------------------------------------------------
+  lighthouse:
+    name: Audit Lighthouse
+    needs: qualite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Build de production
+        run: npm run build
+
+      # Lance « npm run start », attend « Ready », mesure 3 fois la page et
+      # retient le passage médian. Un score sous 0,9 fait échouer la CI.
+      - name: Audit Lighthouse CI
+        run: npx --yes @lhci/cli@0.18.x autorun
+
+      # Rapports HTML téléchargeables depuis la page de l'exécution, même en
+      # cas d'échec de l'audit.
+      - name: Publier le rapport Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-lighthouse
+          path: lhci-rapport
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Job 3 : recherche de secrets (clés d'API, jetons…) dans TOUT l'historique
   # Git, pas seulement dans le dernier commit : un secret supprimé dans un
   # commit récent reste lisible dans les anciens.
   # ---------------------------------------------------------------------------

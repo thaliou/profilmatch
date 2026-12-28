@@ -19,12 +19,20 @@ Tout est décrit dans le document de conception : [docs/CONCEPTION.md](docs/CONC
 
 ## État d'avancement
 
-Étape 4 sur 8 du plan de réalisation : jeu d'évaluation, script de mesure et premiers réglages. **Il n'y a encore ni interface ni route
-API** : sans limite de requêtes, elles seraient ouvertes à tous. Le cœur s'essaie en ligne de commande.
+Étape 5 sur 8 du plan de réalisation : interface. **Le site n'est pas encore en ligne** : la limite de requêtes par
+visiteur (étape 6) n'existe pas encore, et aucune clé d'API n'est configurée sur Vercel. Sans `MODELE`, l'API répond
+« service pas encore ouvert ».
 
 Ce qui existe aujourd'hui :
 
-- une page d'accueil « En construction » ;
+- une page en français avec deux onglets, « Comparer une offre » et « Poser une question » : offre et questions
+  d'exemple, compteur de caractères, attente visible, « Réessayer » en cas d'erreur ; résultat d'une offre résumé
+  par statut (« 4 prouvées, 1 absente », sans note ni pourcentage), exigences groupées par statut, statut lisible par
+  un texte et une icône, liens vers les preuves ; lisible dès 360 px, utilisable au clavier ;
+- l'API `POST /api/offre` et `POST /api/question` (`src/lib/api.ts`) : corps validé, messages d'erreur clairs sans détail
+  technique, texte reçu jamais journalisé ;
+- un mode démonstration (`MODELE=demo`) : faux modèle, réponses fictives construites à partir du profil, sans appel à
+  une IA, annoncé sur la page par « Démonstration : réponses fictives » ;
 - la lecture et la validation de `profil.json`, gardé en mémoire 1 heure (`src/lib/profil.ts`) ;
 - les consignes des deux tâches, comparer une offre et répondre à une question (`src/lib/consignes.ts`) ;
 - l'appel du modèle avec une sortie JSON validée, un délai maximum de 30 s et une seule nouvelle tentative en cas
@@ -35,8 +43,9 @@ Ce qui existe aujourd'hui :
 - le jeu d'évaluation de 30 cas (`evals/questions.json`), écrit avant le code, et un test qui vérifie sa structure ;
 - le script de mesure `npm run evals` : 3 passages par cas, notation automatique sur le résultat vérifié, rapport
   dans `evals/resultats/` ;
-- une CI : lint, types, tests unitaires, build et recherche de secrets dans tout l'historique. L'évaluation n'y est pas
-  lancée.
+- une CI : lint, types, tests unitaires (dont l'API, avec le faux modèle), build, audit Lighthouse (0,9 minimum pour
+  la performance, l'accessibilité, les bonnes pratiques et le SEO) et recherche de secrets dans tout l'historique.
+  L'évaluation n'y est pas lancée.
 
 ## Point de départ mesuré
 
@@ -104,6 +113,11 @@ cp .env.example .env   # puis renseigner PROFIL_URL, MODELE et GEMINI_API_KEY
 npm run dev            # http://localhost:3000
 ```
 
+Pour travailler sur l'interface sans appeler d'IA : `MODELE=demo npm run dev`. La page affiche alors « Démonstration :
+réponses fictives ».
+
+![Résultat d'une offre sur ordinateur (mode démonstration)](docs/captures/ordinateur-resultat-offre.png)
+
 Essayer le cœur (appel réel au modèle) :
 
 ```bash
@@ -129,12 +143,12 @@ Autres commandes :
 ## Arborescence
 
 ```
-app/              pages Next.js (App Router)
+app/              page et routes API (POST /api/offre, POST /api/question)
 src/components/   composants d'interface
 src/lib/          logique serveur : profil, consignes, schémas, vérification
 src/lib/modele/   interface commune, fournisseur Gemini, faux modèle pour les tests
 scripts/          essai en ligne de commande
 evals/            jeu d'évaluation et scripts de mesure
 tests/            tests unitaires
-docs/             document de conception
+docs/             document de conception, captures de l'interface
 ```

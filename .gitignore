@@ -31,3 +31,7 @@ Thumbs.db
 
 # Évaluations partielles (--cas) : non versionnées
 evals/resultats/*-partiel/
+
+# Rapports Lighthouse CI locaux
+lhci-rapport/
+.lighthouseci/
