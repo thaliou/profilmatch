@@ -10,6 +10,7 @@ import {
   preparerDossier,
   type Meta,
 } from "../evals/execution"
+import { etendreMeta } from "../evals/dossier"
 import { bilanDesCas, rapportMarkdown } from "../evals/rapport"
 import { ModeleError } from "@/lib/modele"
 import { FauxModele } from "@/lib/modele/faux"
@@ -86,6 +87,15 @@ describe("preparerDossier", () => {
     await preparerDossier(dossier, meta())
     const reprise = await preparerDossier(dossier, { ...meta(), debut: "2026-12-28T00:00:00.000Z" })
     expect(reprise.debut).toBe("2026-12-27T00:00:00.000Z")
+  })
+
+  it("mesure par morceaux (--cas) : étend la liste des cas, puis n'est plus partielle sur le jeu entier", async () => {
+    const debut = await preparerDossier(dossier, { ...meta(), cas: ["T01"], partiel: true })
+    const morceau = await etendreMeta(dossier, debut, { cas: ["T02"], partiel: true })
+    expect(morceau).toMatchObject({ cas: ["T02", "T01"], partiel: true })
+    const complet = await etendreMeta(dossier, morceau, { cas: ["T01", "T02"], partiel: false })
+    expect(complet).toMatchObject({ cas: ["T01", "T02"], partiel: false })
+    expect(JSON.parse(await readFile(path.join(dossier, "meta.json"), "utf8"))).toMatchObject({ cas: ["T01", "T02"], partiel: false })
   })
 })
 
