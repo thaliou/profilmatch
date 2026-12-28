@@ -1,0 +1,39 @@
+{
+  "debut": "2026-12-28T09:10:42.138Z",
+  "empreintes": {
+    "modele": "gemini-3.5-flash-lite",
+    "consignes": "c1f4b8c0fa38ca4f",
+    "profil": "930dcdecf37c3010",
+    "questions": "60f0f086e6cffb0a",
+    "code": "c252de2"
+  },
+  "cas": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24"
+  ],
+  "partiel": false,
+  "jeu": "reglage",
+  "etiquette": "g-competence"
+}

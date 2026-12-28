@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { decider, regressionConfirmee, tableauMesures, type Mesure } from "../evals/comparaison"
+import { decider, detailFauxProuves, indicateurs, tableauMesures, type Mesure } from "../evals/comparaison"
 import type { Meta, Passage } from "../evals/execution"
 import { bilanDesCas } from "../evals/rapport"
 import type { Cas } from "@/lib/questions"
+import type { ExigenceVerifiee, Statut } from "@/lib/schemas"
 
 const cas: Cas[] = [
   { id: "T01", type: "fait", entree: "Un ?", issue: ["repondu"] },
@@ -10,7 +11,7 @@ const cas: Cas[] = [
 ]
 
 const meta: Meta = {
-  debut: "2026-12-27T00:00:00.000Z",
+  debut: "2026-12-28T00:00:00.000Z",
   empreintes: { modele: "faux", consignes: "c", profil: "p", questions: "q", code: "abc1234" },
   cas: ["T01", "T02"],
   partiel: false,
@@ -36,28 +37,83 @@ function mesureFictive(nom: string, reussites: Record<string, number>): Mesure {
   return { nom, meta, bilans: bilanDesCas(cas, passages) }
 }
 
+// Offre fictive : Python doit être prouvé, Bash est déclaré sans preuve.
+const offre: Cas = {
+  id: "T03",
+  type: "offre",
+  entree: "Stage : Python et Bash.",
+  statuts: { Python: ["prouve"], Bash: ["partiel"] },
+}
+
+const exigence = (libelle: string, statut: Statut, statutPropose: Statut = statut): ExigenceVerifiee => ({
+  exigence: libelle,
+  statut,
+  statutPropose,
+  preuves: [],
+  explication: ".",
+  corrections: [],
+})
+
+/** Mesure fictive sur l'offre : les mêmes exigences vérifiées pour les 3 passages. */
+function mesureOffre(nom: string, exigences: ExigenceVerifiee[], reussi = false): Mesure {
+  const passages = new Map<string, Passage>()
+  for (let numero = 1; numero <= 3; numero++) {
+    passages.set(`T03#${numero}`, {
+      cas: "T03",
+      numero,
+      date: "",
+      tache: "offre",
+      etat: "evalue",
+      reussi,
+      raisons: reussi ? [] : [{ type: "mauvais_statut", detail: "x" }],
+      sortie: {
+        tache: "offre",
+        resultat: {
+          langue: "fr",
+          exigences,
+          controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 },
+        },
+      },
+    })
+  }
+  return { nom, meta: { ...meta, cas: ["T03"] }, bilans: bilanDesCas([offre], passages) }
+}
+
+describe("indicateurs", () => {
+  it("compte un faux « prouvé » : exigence affichée prouvé alors que le jeu ne l'accepte pas", () => {
+    const m = mesureOffre("x", [exigence("Python", "prouve"), exigence("Bash", "prouve")])
+    expect(indicateurs(m).fauxProuves).toHaveLength(3)
+    expect(detailFauxProuves(m)[0]).toBe("T03 passage 1 : « Bash » affiché prouvé (attendu Bash : non prouvé)")
+  })
+
+  it("ne compte pas un « prouvé » attendu, ni un « partiel »", () => {
+    expect(indicateurs(mesureOffre("x", [exigence("Python", "prouve"), exigence("Bash", "partiel")])).fauxProuves).toEqual([])
+  })
+
+  it("compte les exigences abaissées faute de projet (proposé prouvé, affiché partiel)", () => {
+    const m = mesureOffre("x", [exigence("Python", "partiel", "prouve"), exigence("Bash", "partiel")])
+    expect(indicateurs(m).abaisseesFauteDeProjet).toBe(3)
+  })
+})
+
 describe("decider", () => {
   it("garde un changement qui augmente le total de passages réussis", () => {
     const d = decider(mesureFictive("base", { T01: 3, T02: 1 }), mesureFictive("a", { T01: 3, T02: 3 }))
-    expect(d).toMatchObject({ ameliore: true, garder: true, aRejouer: [] })
+    expect(d).toMatchObject({ ameliore: true, garder: true, nouveauxFauxProuves: [] })
     expect(d.ameliorations).toEqual(["T02 : 1/3 → 3/3"])
   })
 
-  it("garde un changement malgré la perte d'un seul passage sur un cas (hasard possible)", () => {
-    const d = decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 2, T02: 3 }))
-    expect(d).toMatchObject({ ameliore: true, garder: true, aRejouer: [] })
-    expect(d.baisses).toEqual(["T01 : 3/3 → 2/3"])
-  })
-
-  it("demande un rejeu avant de décider quand un cas perd 2 passages ou plus", () => {
+  it("garde un changement malgré une baisse sur un cas, si le total augmente", () => {
     const d = decider(mesureFictive("base", { T01: 3, T02: 0 }), mesureFictive("a", { T01: 1, T02: 3 }))
-    expect(d).toMatchObject({ ameliore: true, garder: false, aRejouer: ["T01"] })
+    expect(d).toMatchObject({ ameliore: true, garder: true })
+    expect(d.baisses).toEqual(["T01 : 3/3 → 1/3"])
   })
 
-  it("confirme une régression seulement si la baisse tient sur 6 passages cumulés", () => {
-    expect(regressionConfirmee(2, 5)).toBe(true)
-    expect(regressionConfirmee(4, 5)).toBe(false)
-    expect(regressionConfirmee(5, 5)).toBe(false)
+  it("ne garde pas un changement qui crée un faux « prouvé », même si le total augmente", () => {
+    const reference = mesureOffre("base", [exigence("Python", "partiel"), exigence("Bash", "partiel")])
+    const candidate = mesureOffre("f", [exigence("Python", "prouve"), exigence("Bash", "prouve")], true)
+    const d = decider(reference, candidate)
+    expect(d).toMatchObject({ ameliore: true, garder: false, nouveauxFauxProuves: ["T03 « Bash »"] })
   })
 
   it("ne tranche pas tant qu'une mesure contient une erreur technique", () => {
@@ -75,10 +131,13 @@ describe("decider", () => {
 })
 
 describe("tableauMesures", () => {
-  it("affiche une colonne par mesure et les totaux", () => {
+  it("affiche une colonne par mesure, les totaux et les indicateurs", () => {
     const md = tableauMesures([mesureFictive("base", { T01: 3, T02: 1 }), mesureFictive("a", { T01: 3, T02: 3 })])
     expect(md).toContain("| Cas | Type | base | a |")
     expect(md).toContain("| T02 | fait | ❌ 1/3 | ✅ 3/3 |")
     expect(md).toContain("| **Cas réussis** | | **1 / 2** | **2 / 2** |")
+    expect(md).toContain("| **Passages réussis** | | **4 / 6** | **6 / 6** |")
+    expect(md).toContain("| Exigences abaissées faute de projet | | 0 | 0 |")
+    expect(md).toContain("| Faux « prouvé » | | 0 | 0 |")
   })
 })

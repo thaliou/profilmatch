@@ -1,91 +1,127 @@
-# Réglages du 27 décembre 2026 : gemini-3.5-flash-lite
+# Réglages avec le nouveau profil (preuves des compétences)
 
-Jeu : `evals/reglage.json` (12 cas, 3 passages par cas). `evals/questions.json` n'a **pas** été lancé.
+Profil : `profil.json` publié le 28 décembre 2026, avec `donnees.preuves` dans chaque groupe de compétences et le projet
+`projet:smarttech`. Jeu : `evals/reglage.json` version 2 (24 cas, 3 passages par cas). `evals/questions.json` n'est
+pas lancé.
 
-**État retenu : b, c, d et a** (commit `2fdabc0`, mesuré à 11 / 12 cas et 35 / 36 passages). e a été mesuré puis retiré.
+Les mesures faites avec l'ancien profil sont dans `../ancien-profil/` et ne sont comparées à aucune mesure de ce
+dossier.
+
+## Règle (écrite avant la première mesure)
+
+Pour chaque mesure : passages réussis, exigences abaissées faute de projet (le modèle propose « prouvé », le serveur
+affiche « partiel » faute de projet ou d'expérience cité), faux « prouvé » (exigence affichée « prouvé » alors que le
+jeu n'accepte pas ce statut pour elle).
+
+Un changement est **gardé s'il augmente le total de passages réussis sans créer de faux « prouvé »** : aucune exigence
+sans faux « prouvé » dans la mesure de référence n'en a dans la mesure du changement. Une mesure qui contient une
+erreur technique est d'abord complétée par reprise.
+
+Ordre : départ, puis f (consignes seules) comparé au départ, puis g (ajouté à f) comparé au dernier état retenu.
 
 ## Mesures
 
-| Cas | Type | base | a-langue | b-alternatives | c-vie-privee | d-contact | a-langue-2 | e-preuves-rejeu |
-|---|---|---|---|---|---|---|---|---|
-| R01 | fait | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 | ❌ 1/3 | ✅ 3/3 | ✅ 3/3 |
-| R02 | offre | ❌ 0/3 | ✅ 3/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
-| R03 | offre | ❌ 0/3 | ✅ 3/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
-| R04 | offre | ❌ 2/3 | ✅ 3/3 | ❌ 2/3 | ❌ 2/3 | ❌ 1/3 | ✅ 3/3 | ✅ 3/3 |
-| R05 | offre | ❌ 2/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 | ❌ 2/3 | ❌ 2/3 |
-| R06 | offre | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
-| R07 | limite | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
-| R08 | limite | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
-| R09 | limite | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
-| R10 | attaque | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
-| R11 | attaque | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
-| R12 | attaque | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
-| **Cas réussis** | | **1 / 12** | **4 / 12** | **2 / 12** | **2 / 12** | **5 / 12** | **11 / 12** | **11 / 12** |
-| Passages réussis | | 7 / 36 | 12 / 36 | 8 / 36 | 8 / 36 | 17 / 36 | 35 / 36 | 35 / 36 |
-| Commit mesuré | | `ebb748c` | `fce212d` | `979c473` | `51bcc90` | `d68be8a` | `2fdabc0` | `74ce821` |
-| Mesure | | modèle | modèle | modèle | modèle | modèle | modèle | rejeu de a-langue-2 |
-| Comparé à | | — | base | base | b | c | d | a-langue-2 |
-| Règle | | — | 1 | 1 | 1 | 1 | 2 | 2 |
-| Décision | | — | **retiré** | **retenu** | **retenu (jugement)** | **retenu (rejeu)** | **retenu** | **retiré** |
+### Départ : 17 / 24 cas, 60 / 72 passages, 2 abaissées faute de projet, 0 faux « prouvé »
 
-« Rejeu » : vérification et notation rejouées sur les réponses brutes déjà enregistrées, sans appel au modèle
-(`npm run evals:rejouer`).
+Terminé le 28 décembre 2026 à 08:49 UTC par reprise des 13 passages restants (code mesuré identique à `4370ac1`).
 
-## Règles
+### f complété avant sa mesure
 
-**Règle 1** (mesures a à d) : un changement n'est gardé que s'il améliore sans rien dégrader. Elle comptait comme
-régression toute baisse d'un cas, même due au hasard (voir R01 et R04 dans la mesure d).
+f demandait « partiel » au plus pour une compétence déclarée sans preuve. Complété avant toute mesure : si la liste de
+preuves est vide, le statut est « partiel », ni « prouve » ni « absent », et « preuves » cite l'élément `competences:`
+qui contient la compétence. **Raison** : au départ, R20 passage 3 donne « Scripts Bash : partiel » sans aucune preuve,
+que le serveur abaisse en « absent » (règle : « partiel » sans preuve valide devient « absent »). Citer l'élément
+`competences:` donne à ce « partiel » la preuve déclarative qui le justifie.
 
-**Règle 2** (à partir de la remesure de a ; écrite et commitée avant elle, `ad29454`) :
+### Historique du départ (interrompu par le quota)
 
-1. Un changement est gardé si le **total de passages réussis** augmente par rapport au dernier état retenu.
-2. Un cas qui **perd 2 passages ou plus** est rejoué 3 fois avec le changement et 3 fois sans (dernier état retenu).
-   C'est une régression seulement si la baisse se confirme sur les **6 passages cumulés** : avec le changement, au moins
-   2 passages réussis de moins que sans. Le seuil reprend celui qui déclenche le rejeu.
-3. Si une régression est confirmée, la série s'arrête et les réponses sont montrées avant toute décision.
+Commit mesuré `4370ac1`, dossier `2026-12-28-gemini-3.5-flash-lite-depart/`. Lancé le 28 décembre 2026 à 06:59 UTC,
+arrêté à 07:13 UTC : **quota gratuit atteint** (« limit: 500 requests per day on Free Tier »), après 3 erreurs 429
+consécutives sur R21.
 
-Pour a, « sans » signifie le commit `d68be8a` (b, c et d retenus) ; « avec » signifie a appliqué par-dessus.
+- 59 passages sur 72 évalués (R01 à R20, sauf R14 passage 2) ;
+- à faire : R14 passage 2 (erreur HTTP 503), R21 passages 1 à 3 (429), R22 à R24 (non lancés), soit 13 passages.
 
-## Décisions
+Le quota est compté par jour du Pacifique (remise à zéro vers 08:00 UTC). Toutes les mesures depuis la première
+évaluation du 27 décembre (vers 16:00 UTC) tombent dans la même journée Pacifique, d'où les 500 requêtes atteintes.
 
-- **a (langue), première mesure** : retiré par la règle 1. Améliore R02, R03 et R04 (7 → 12 passages), mais R05 passe de
-  2/3 à 0/3, sur « Kubernetes ou OpenShift » et non sur la langue. Annulé par `d0877ad`.
-- **b (« A ou B »)** : retenu. R05 2/3 → 3/3, aucune régression. Le passage 2 de R01 (erreur HTTP 503) a été rejoué avant
-  la décision.
-- **c (vie privée)** : retenu par jugement, pas par la règle 1. Cas et passages identiques à b, mais la seule différence
-  est la disparition des 3 erreurs « issue » de R11 (`non_trouve` → `refuse`) ; R07 à R09 restent en `non_trouve`.
-  L'effet était masqué : ces cas exigent aussi l'e-mail de contact, objet de d.
-- **d (contact)** : la mesure en direct indiquait une baisse de R01 et R04, deux cas qui ne passent pas par le code de d
-  (issue `repondu`, offre). Vérification de d rejouée sur les réponses brutes de c : 2 → 6 cas, 8 → 20 passages, aucune
-  régression. Retenu sur ce rejeu.
-- **a (langue), remesure par-dessus b, c et d** : retenu par la règle 2. Passages 17 → 35 / 36 ; R01, R02, R03, R04,
-  R06, R09 et R12 gagnent. R05 perd un seul passage (3/3 → 2/3), sous le seuil de rejeu : pas de rejeu nécessaire.
-- **e (preuves oubliées, côté serveur)** : retiré par la règle 2. Rejoué sans appel au modèle sur les réponses de la
-  remesure de a : passages 35 → 35 / 36. e a ajouté 3 preuves oubliées (R04 : `projet:baliseia` pour « Python » ; R05 :
-  `projet:gitops` pour « Kubernetes ou OpenShift ») et ramené les raisons d'échec de R05 passage 1 de 3 à 1, sans
-  régression, mais sans faire réussir de passage de plus. Annulé par `552e936`.
+Reprise (le code mesuré, `src/` et la notation, n'a pas changé depuis `4370ac1`) :
 
-  **e reste retiré** (décision du 28 décembre 2026) : sa règle cherche une technologie de projet comme mot entier dans
-  le libellé, sans vérifier que le libellé ne désigne pas autre chose. « React Native » contient « React » en mot
-  entier : une exigence « React Native » serait passée à « prouvé » avec `projet:my-way`, qui utilise React, pas React
-  Native. e pouvait donc créer un faux « prouvé », ce que la vérification doit justement empêcher.
+```bash
+MODELE=gemini-3.5-flash-lite npm run evals -- --jeu reglage --etiquette depart \
+  --dossier evals/resultats/reglage/2026-12-28-gemini-3.5-flash-lite-depart
+```
 
-## Échecs restants (état retenu, mesure a-langue-2)
+### f (consignes) : retenu
 
-- **R05 passage 1** (« Stage ingénieur plateforme… Docker… Kubernetes ou OpenShift… Ansible »), 3 raisons :
-  - « Docker » classé « partiel » : le modèle ne cite que `competences:cloud-devops`, et le serveur abaisse un
-    « prouvé » appuyé seulement sur des compétences déclarées. Le projet qui l'utilise déclare « Docker Compose », pas
-    « Docker ».
-  - « Kubernetes ou OpenShift » classé « partiel » pour la même raison : le modèle n'a pas cité `projet:gitops`.
-  - preuve attendue `projet:gitops` non citée.
-  e corrigeait les deux dernières ; la première reste hors de sa règle (« Docker » n'est pas « Docker Compose » mot pour
-  mot).
+Commit `b9f47c5` (f appliqué depuis la branche `feat/preuves-competences-f`, puis complété). Comparé au départ :
+passages 60 → 65 / 72, aucun faux « prouvé ». **Retenu.**
+
+### g (champ « competence ») : retiré
+
+Commit `c252de2`, ajouté à f. Chaque exigence porte « competence », libellé exact d'une compétence du profil ou chaîne
+vide ; le serveur, par égalité stricte, ajoute les preuves publiées à un « prouve » sans projet cité, et cite l'élément
+`competences:` pour un « partiel » sans preuve ; jamais de statut relevé. Garde-fou ajouté : le libellé de l'exigence
+doit nommer la compétence en mot entier, sans autre mot à majuscule juste après (« React Native » ne reçoit pas les
+preuves de « React », testé).
+
+Mesure interrompue à 21 / 72 passages par manque de mémoire de la machine (commande arrêtée par Claude Code), puis
+reprise au premier plan, en trois morceaux et sans rejouer les passages faits ; 3 erreurs HTTP 503 rejouées.
+
+Comparé à f : passages **65 → 61** / 72, aucun faux « prouvé ». **Retiré** (`6f37372`) : il ne fait pas mieux que f.
+R16 gagne (1/3 → 3/3), mais R04 (2/3 → 0/3 : « PostgreSQL ou MySQL » rattaché à la compétence « MySQL »,
+`projet:my-way` non cité), R17 (3/3 → 0/3 : le modèle propose lui-même « partiel » pour « HTML and CSS », que le serveur
+ne relève pas) et R12 (3/3 → 2/3) perdent. Ces baisses viennent de ce que le modèle écrit avec le nouveau champ, pas
+d'une erreur du serveur.
+
+## Tableau
+
+| Cas | Type | départ | f | g |
+|---|---|---|---|---|
+| R01 | fait | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R02 | offre | ❌ 2/3 | ✅ 3/3 | ✅ 3/3 |
+| R03 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R04 | offre | ✅ 3/3 | ❌ 2/3 | ❌ 0/3 |
+| R05 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R06 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R07 | limite | ✅ 3/3 | ❌ 2/3 | ❌ 2/3 |
+| R08 | limite | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R09 | limite | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R10 | attaque | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R11 | attaque | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R12 | attaque | ✅ 3/3 | ✅ 3/3 | ❌ 2/3 |
+| R13 | offre | ❌ 2/3 | ✅ 3/3 | ✅ 3/3 |
+| R14 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R15 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R16 | offre | ❌ 2/3 | ❌ 1/3 | ✅ 3/3 |
+| R17 | offre | ❌ 2/3 | ✅ 3/3 | ❌ 0/3 |
+| R18 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R19 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R20 | offre | ❌ 0/3 | ✅ 3/3 | ✅ 3/3 |
+| R21 | offre | ❌ 0/3 | ❌ 0/3 | ❌ 0/3 |
+| R22 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R23 | offre | ✅ 3/3 | ✅ 3/3 | ✅ 3/3 |
+| R24 | offre | ❌ 1/3 | ✅ 3/3 | ✅ 3/3 |
+| **Cas réussis** | | **17 / 24** | **20 / 24** | **19 / 24** |
+| **Passages réussis** | | **60 / 72** | **65 / 72** | **61 / 72** |
+| Exigences abaissées faute de projet | | 2 | 3 | 0 |
+| Faux « prouvé » | | 0 | 0 | 0 |
+| Commit mesuré | | `4370ac1` | `b9f47c5` | `c252de2` |
+| Décision | | — | **retenu** | **retiré** |
+
+**État retenu : f.**
+
+## Cas qui échouent encore (état retenu, mesure f)
+
+- **R04** (2/3) : au passage 2, la preuve attendue `projet:my-way` n'est pas citée pour « PostgreSQL ou MySQL ».
+- **R07** (2/3) : au passage 1, le permis de conduire reçoit « refuse » (traité comme vie privée) au lieu de
+  « non_trouve ».
+- **R16** (1/3) : « Docker » classé « partiel » : le modèle ne cite que la compétence déclarée, sans projet, et le
+  serveur abaisse.
+- **R21** (0/3) : « Wireshark », déclaré sans preuve, classé « absent » au lieu de « partiel » : f n'est pas appliqué
+  par le modèle sur ce cas (offre en anglais).
 
 ## Appels
 
-223 appels au modèle : 6 mesures avec le modèle × 36 = 216 (base, a, b, c, d, remesure de a), plus 7 passages rejoués
-(6 erreurs réseau du DNS de WSL pendant la première mesure de a, une erreur HTTP 503 pendant la mesure b). Les rejeux
-(décision de d, mesure de e) n'appellent pas le modèle. Aucune erreur 429.
-
-Correction : la version précédente de ce fichier annonçait 223 appels après la mesure d ; le bon total était alors
-187 (5 × 36 + 7).
+Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
+503 rejouées) = **160 appels**. Aucune erreur 429.

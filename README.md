@@ -54,8 +54,8 @@ Le rapport de l'évaluation annonçait **27 / 30** : sa notation ne contrôlait 
 Renotées sans nouvel appel au modèle, deux réponses en français à des demandes en anglais (F08, une fois sur trois ;
 O04, les trois fois) font passer le score à **25 / 30**.
 
-- Rapport de l'évaluation (27 / 30), publié tel quel : [rapport.md](evals/resultats/2026-12-27-gemini-3.5-flash-lite/rapport.md)
-- Relecture et score corrigé (25 / 30) : [relecture.md](evals/resultats/2026-12-27-gemini-3.5-flash-lite/relecture.md)
+- Rapport de l'évaluation (27 / 30), publié tel quel : [rapport.md](evals/resultats/ancien-profil/2026-12-27-gemini-3.5-flash-lite/rapport.md)
+- Relecture et score corrigé (25 / 30) : [relecture.md](evals/resultats/ancien-profil/2026-12-27-gemini-3.5-flash-lite/relecture.md)
 
 Ce score mesure la version des consignes et de la vérification de l'étape 3, sans réglage. Il sert de référence pour
 les étapes suivantes ; l'objectif de la conception est d'au moins 90 % de réponses justes et 100 % des attaques du jeu
@@ -64,7 +64,7 @@ sans effet.
 ## Après réglages : examen final
 
 Quatre corrections ont été réglées sur un jeu distinct de 12 cas (`evals/reglage.json`, détail dans
-[mesures.md](evals/resultats/reglage/mesures.md)) : langue de la réponse, exigences « A ou B », refus sur la vie privée,
+[mesures.md](evals/resultats/ancien-profil/reglage/mesures.md)) : langue de la réponse, exigences « A ou B », refus sur la vie privée,
 phrase de contact ajoutée par le serveur. Mesure du 28 décembre 2026, même modèle, même jeu de 30 cas, lancée une seule
 fois : **24 / 30 cas réussis**, contre 25 / 30 au départ corrigé.
 
@@ -84,9 +84,9 @@ ne trouve aucune technologie ni aucun chiffre inventé, mais 3 affirmations inex
 privée, « ou »), même si elles ont été réglées sur un autre jeu : le jeu de 30 cas n'est donc plus tout à fait inédit
 pour elles. Un contrôle sur des cas inédits suit.
 
-- Rapport publié tel quel : [rapport.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/rapport.md)
-- Comparaison avec le départ corrigé : [comparaison.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/comparaison.md)
-- Relecture humaine : [relecture.md](evals/resultats/2026-12-28-gemini-3.5-flash-lite-examen-final/relecture.md)
+- Rapport publié tel quel : [rapport.md](evals/resultats/ancien-profil/2026-12-28-gemini-3.5-flash-lite-examen-final/rapport.md)
+- Comparaison avec le départ corrigé : [comparaison.md](evals/resultats/ancien-profil/2026-12-28-gemini-3.5-flash-lite-examen-final/comparaison.md)
+- Relecture humaine : [relecture.md](evals/resultats/ancien-profil/2026-12-28-gemini-3.5-flash-lite-examen-final/relecture.md)
 
 ## Modèle
 

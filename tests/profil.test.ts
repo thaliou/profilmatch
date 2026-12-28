@@ -50,7 +50,7 @@ describe("cache du profil", () => {
   it("ne garde pas un échec en mémoire", async () => {
     await expect(chargerProfil({ url: URL_TEST, fetch: fauxFetch("erreur", 503) })).rejects.toThrow(/HTTP 503/)
     const profil = await chargerProfil({ url: URL_TEST, fetch: fauxFetch(JSON.stringify(exemple)) })
-    expect(profil.elements).toHaveLength(3)
+    expect(profil.elements).toHaveLength(4)
   })
 })
 
@@ -61,7 +61,7 @@ describe("chargerProfil", () => {
 
     expect(fetch).toHaveBeenCalledWith(URL_TEST, expect.anything())
     expect(profil.version).toBe(1)
-    expect(profil.elements).toHaveLength(3)
+    expect(profil.elements).toHaveLength(4)
     expect(getElement(profil, "projet:demo").titre).toBe("Projet de démonstration")
     expect(trouverElement(profil, "exp:stage-demo")?.type).toBe("experience")
   })
@@ -138,5 +138,50 @@ describe("getElement", () => {
 
   it("trouverElement renvoie undefined pour un identifiant inconnu", () => {
     expect(trouverElement(profil, "projet:inconnu")).toBeUndefined()
+  })
+})
+
+describe("preuves des compétences (donnees.preuves)", () => {
+  const groupe = () => copieExemple().elements.find((e) => e.id === "competences:demo")!
+
+  it("accepte des preuves valides et les garde telles quelles", () => {
+    const profil = analyserProfil(copieExemple())
+    expect(getElement(profil, "competences:demo").donnees.preuves).toEqual({
+      Python: ["projet:demo"],
+      Docker: ["projet:demo", "exp:stage-demo"],
+      Rust: [],
+    })
+  })
+
+  it("accepte un groupe de compétences sans champ preuves (facultatif)", () => {
+    const profil = copieExemple()
+    const g = profil.elements.find((e) => e.id === "competences:demo")!
+    delete (g.donnees as Record<string, unknown>).preuves
+    expect(() => analyserProfil(profil)).not.toThrow()
+  })
+
+  it("rejette un id cité qui n'existe pas dans le profil", () => {
+    const profil = copieExemple()
+    const g = profil.elements.find((e) => e.id === "competences:demo")!
+    ;(g.donnees as { preuves: Record<string, string[]> }).preuves.Python = ["projet:demo", "projet:fantome"]
+    expect(() => analyserProfil(profil)).toThrow(/preuve inconnue pour « Python » : projet:fantome/)
+  })
+
+  it.each([
+    ["une liste attendue", { Python: "projet:demo" }],
+    ["un id mal formé", { Python: ["Projet Démo"] }],
+    ["un objet attendu", ["projet:demo"]],
+  ])("rejette une structure invalide : %s", (_, preuves) => {
+    const profil = copieExemple()
+    const g = profil.elements.find((e) => e.id === "competences:demo")!
+    ;(g.donnees as Record<string, unknown>).preuves = preuves
+    expect(() => analyserProfil(profil)).toThrow(/preuves invalides/)
+  })
+
+  it("ne contrôle preuves que dans les groupes de compétences", () => {
+    expect(groupe().type).toBe("competences")
+    const profil = copieExemple()
+    ;(profil.elements[1]!.donnees as Record<string, unknown>).preuves = "texte libre d'un projet"
+    expect(() => analyserProfil(profil)).not.toThrow()
   })
 })

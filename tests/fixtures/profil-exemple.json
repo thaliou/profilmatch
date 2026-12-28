@@ -6,14 +6,21 @@
       "type": "recherche",
       "titre": "Stage recherché",
       "url": "https://exemple.test/#recherche",
-      "donnees": { "duree": "6 mois" }
+      "donnees": {
+        "duree": "6 mois"
+      }
     },
     {
       "id": "projet:demo",
       "type": "projet",
       "titre": "Projet de démonstration",
       "url": "https://exemple.test/#projets",
-      "donnees": { "technologies": ["Python", "Docker"] }
+      "donnees": {
+        "technologies": [
+          "Python",
+          "Docker"
+        ]
+      }
     },
     {
       "id": "exp:stage-demo",
@@ -21,6 +28,29 @@
       "titre": "Stage de démonstration",
       "url": "https://exemple.test/#experience",
       "donnees": {}
+    },
+    {
+      "id": "competences:demo",
+      "type": "competences",
+      "titre": "Compétences de démonstration",
+      "url": "https://exemple.test/#competences",
+      "donnees": {
+        "competences": [
+          "Python",
+          "Docker",
+          "Rust"
+        ],
+        "preuves": {
+          "Python": [
+            "projet:demo"
+          ],
+          "Docker": [
+            "projet:demo",
+            "exp:stage-demo"
+          ],
+          "Rust": []
+        }
+      }
     }
   ]
 }

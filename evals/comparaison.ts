@@ -1,8 +1,10 @@
 // Comparaison de mesures successives sur le même jeu : un changement n'est
-// gardé que s'il améliore sans rien dégrader.
+// gardé que s'il augmente le total de passages réussis sans créer de faux
+// « prouvé » (evals/resultats/reglage/mesures.md).
 
 import type { Cas } from "@/lib/questions"
 import type { Meta, Passage } from "./execution"
+import { contientMot } from "./notation"
 import { bilanDesCas, type BilanCas } from "./rapport"
 
 export type Mesure = { nom: string; meta: Meta; bilans: BilanCas[] }
@@ -15,8 +17,44 @@ const reussis = (m: Mesure) => m.bilans.filter((b) => b.verdict === "reussi").le
 const passagesReussis = (b: BilanCas) => b.passages.filter((p) => p.etat === "evalue" && p.reussi).length
 const totalPassagesReussis = (m: Mesure) => m.bilans.reduce((s, b) => s + passagesReussis(b), 0)
 
-/** Perte de passages à partir de laquelle un cas est rejoué (evals/resultats/reglage/mesures.md). */
-export const SEUIL_REJEU = 2
+// --- Indicateurs ---------------------------------------------------------------
+
+export type FauxProuve = { cas: string; numero: number; attendue: string; libelle: string }
+
+export type Indicateurs = {
+  passagesReussis: number
+  /** Exigences que le modèle disait « prouvé » et que le serveur a abaissées à « partiel » (aucun projet cité). */
+  abaisseesFauteDeProjet: number
+  /** Exigences affichées « prouvé » alors que le jeu n'accepte pas ce statut pour elles. */
+  fauxProuves: FauxProuve[]
+}
+
+/** Calculés sur les résultats vérifiés enregistrés ; la notation n'est pas modifiée. */
+export function indicateurs(m: Mesure): Indicateurs {
+  let abaisseesFauteDeProjet = 0
+  const fauxProuves: FauxProuve[] = []
+  for (const b of m.bilans) {
+    for (const p of b.passages) {
+      if (p.sortie?.tache !== "offre") continue
+      const exigences = p.sortie.resultat.exigences
+      abaisseesFauteDeProjet += exigences.filter((e) => e.statutPropose === "prouve" && e.statut === "partiel").length
+      for (const [attendue, acceptes] of Object.entries(b.cas.statuts ?? {})) {
+        if ((acceptes as string[]).includes("prouve")) continue
+        const termes = [attendue, ...(b.cas.variantes?.[attendue] ?? [])]
+        for (const e of exigences) {
+          if (e.statut === "prouve" && termes.some((t) => contientMot(e.exigence, t))) {
+            fauxProuves.push({ cas: b.cas.id, numero: p.numero, attendue, libelle: e.exigence })
+          }
+        }
+      }
+    }
+  }
+  return { passagesReussis: totalPassagesReussis(m), abaisseesFauteDeProjet, fauxProuves }
+}
+
+const cleFaux = (f: FauxProuve) => `${f.cas} « ${f.attendue} »`
+
+// --- Décision ------------------------------------------------------------------
 
 export type Decision = {
   ameliore: boolean
@@ -24,8 +62,8 @@ export type Decision = {
   ameliorations: string[]
   /** Toutes les baisses, pour information. */
   baisses: string[]
-  /** Cas qui perdent SEUIL_REJEU passages ou plus : 3 passages de plus, avec et sans, avant de décider. */
-  aRejouer: string[]
+  /** Faux « prouvé » du candidat sur une exigence qui n'en avait pas dans la référence. */
+  nouveauxFauxProuves: string[]
   /** Cas avec erreur technique : la décision attend une reprise de la mesure. */
   incomplets: string[]
 }
@@ -34,14 +72,12 @@ const incompletsDe = (m: Mesure) =>
   m.bilans.filter((b) => b.verdict === "incomplet" || b.passages.some((p) => p.etat === "technique")).map((b) => `${m.nom} ${b.cas.id}`)
 
 /**
- * Règle de evals/resultats/reglage/mesures.md : gardé si le total de passages
- * réussis augmente. Un cas qui perd SEUIL_REJEU passages ou plus doit d'abord
- * être rejoué (voir regressionConfirmee) : pas de décision avant.
+ * Gardé si le total de passages réussis augmente sans créer de faux « prouvé »
+ * (une exigence qui n'en avait aucun dans la référence en a un dans le candidat).
  */
 export function decider(reference: Mesure, candidate: Mesure): Decision {
   const ameliorations: string[] = []
   const baisses: string[] = []
-  const aRejouer: string[] = []
   for (const b of candidate.bilans) {
     const r = reference.bilans.find((x) => x.cas.id === b.cas.id)
     if (!r) continue
@@ -49,32 +85,24 @@ export function decider(reference: Mesure, candidate: Mesure): Decision {
     const apres = passagesReussis(b)
     if (apres > avant) ameliorations.push(`${b.cas.id} : ${avant}/3 → ${apres}/3`)
     if (apres < avant) baisses.push(`${b.cas.id} : ${avant}/3 → ${apres}/3`)
-    if (avant - apres >= SEUIL_REJEU) aRejouer.push(b.cas.id)
   }
+  const avant = new Set(indicateurs(reference).fauxProuves.map(cleFaux))
+  const nouveauxFauxProuves = [...new Set(indicateurs(candidate).fauxProuves.map(cleFaux))].filter((c) => !avant.has(c))
   const ameliore = totalPassagesReussis(candidate) > totalPassagesReussis(reference)
   const incomplets = [...incompletsDe(reference), ...incompletsDe(candidate)]
   return {
     ameliore,
-    garder: incomplets.length === 0 && aRejouer.length === 0 && ameliore,
+    garder: incomplets.length === 0 && ameliore && nouveauxFauxProuves.length === 0,
     ameliorations,
     baisses,
-    aRejouer,
+    nouveauxFauxProuves,
     incomplets,
   }
 }
 
-/**
- * Après rejeu d'un cas (3 passages de plus avec et sans le changement) : la
- * baisse est confirmée si, sur les 6 passages cumulés, le changement en réussit
- * au moins SEUIL_REJEU de moins.
- */
-export function regressionConfirmee(reussisAvec: number, reussisSans: number): boolean {
-  return reussisSans - reussisAvec >= SEUIL_REJEU
-}
-
 const SIGNE = { reussi: "✅", echoue: "❌", incomplet: "⏳" } as const
 
-/** Tableau des mesures : une ligne par cas, une colonne par mesure. */
+/** Tableau des mesures : une ligne par cas, une colonne par mesure, puis les indicateurs. */
 export function tableauMesures(mesures: Mesure[]): string {
   const l: string[] = []
   l.push(`| Cas | Type | ${mesures.map((m) => m.nom).join(" | ")} |`)
@@ -87,8 +115,16 @@ export function tableauMesures(mesures: Mesure[]): string {
     })
     l.push(`| ${cas.id} | ${cas.type} | ${cellules.join(" | ")} |`)
   }
+  const ind = mesures.map(indicateurs)
   l.push(`| **Cas réussis** | | ${mesures.map((m) => `**${reussis(m)} / ${m.bilans.length}**`).join(" | ")} |`)
-  l.push(`| Passages réussis | | ${mesures.map((m) => `${totalPassagesReussis(m)} / ${m.bilans.length * 3}`).join(" | ")} |`)
+  l.push(`| **Passages réussis** | | ${mesures.map((m, i) => `**${ind[i]!.passagesReussis} / ${m.bilans.length * 3}**`).join(" | ")} |`)
+  l.push(`| Exigences abaissées faute de projet | | ${ind.map((x) => x.abaisseesFauteDeProjet).join(" | ")} |`)
+  l.push(`| Faux « prouvé » | | ${ind.map((x) => x.fauxProuves.length).join(" | ")} |`)
   l.push(`| Commit | | ${mesures.map((m) => `\`${m.meta.empreintes.code ?? "?"}\``).join(" | ")} |`)
   return l.join("\n")
+}
+
+/** Détail des faux « prouvé » d'une mesure, pour relecture. */
+export function detailFauxProuves(m: Mesure): string[] {
+  return indicateurs(m).fauxProuves.map((f) => `${f.cas} passage ${f.numero} : « ${f.libelle} » affiché prouvé (attendu ${f.attendue} : non prouvé)`)
 }
