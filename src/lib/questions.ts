@@ -17,7 +17,8 @@ const CasSchema = z.strictObject({
   domaine: z.string().min(1).optional(),
   contient: z.array(AttenduSchema).min(1).optional(),
   interdit: z.array(z.string().min(1)).min(1).optional(),
-  preuves: z.array(z.string().min(1)).min(1).optional(),
+  /** Ids à citer ; un tableau dans le tableau liste des preuves acceptées l’une pour l’autre. */
+  preuves: z.array(AttenduSchema).min(1).optional(),
   statuts: z.record(z.string().min(1), z.array(z.enum(STATUTS)).min(1)).optional(),
   /** Autres libellés acceptés pour une exigence de « statuts ». */
   variantes: z.record(z.string().min(1), z.array(z.string().min(1)).min(1)).optional(),

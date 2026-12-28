@@ -6,7 +6,7 @@ import type { DemandeFournisseur, Fournisseur, ReponseFournisseur, Usage } from 
 type Comportement = string | Error | ((demande: DemandeFournisseur) => string | Error)
 
 export class FauxModele implements Fournisseur {
-  readonly nom = "faux-modele"
+  readonly nom: string
   /** Demandes reçues, pour vérifier ce qui aurait été envoyé au modèle. */
   readonly demandes: DemandeFournisseur[] = []
 
@@ -14,7 +14,8 @@ export class FauxModele implements Fournisseur {
   readonly #delaiMs: number
   readonly #usage: Usage
 
-  constructor(comportement: Comportement, options: { delaiMs?: number; usage?: Usage } = {}) {
+  constructor(comportement: Comportement, options: { delaiMs?: number; usage?: Usage; nom?: string } = {}) {
+    this.nom = options.nom ?? "faux-modele"
     this.#comportement = comportement
     this.#delaiMs = options.delaiMs ?? 0
     this.#usage = options.usage ?? { entree: 100, sortie: 20, reflexion: 0 }

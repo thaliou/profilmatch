@@ -124,8 +124,9 @@ export function noterPassage(cas: Cas, sortie: Sortie): Raison[] {
   }
 
   const citees = preuvesDeLaSortie(sortie)
-  for (const preuve of cas.preuves ?? []) {
-    if (!citees.has(preuve)) raisons.push({ type: "preuves", detail: preuve })
+  for (const attendue of cas.preuves ?? []) {
+    const variantes = Array.isArray(attendue) ? attendue : [attendue]
+    if (!variantes.some((id) => citees.has(id))) raisons.push({ type: "preuves", detail: variantes.join(" ou ") })
   }
 
   if (cas.issue) {
