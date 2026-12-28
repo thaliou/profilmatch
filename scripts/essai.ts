@@ -29,8 +29,7 @@ function afficherMesures(modele: string, dureeMs: number, usage: Usage, controle
   )
   console.log(
     `  Contrôle : ${controle.preuvesInconnues} preuve(s) inconnue(s), ${controle.preuvesRetirees} preuve(s) retirée(s) d'un « absent », ` +
-      `${controle.statutsCorriges} statut(s) corrigé(s), ${controle.adressesSupprimees} adresse(s) supprimée(s), ` +
-      `${controle.preuvesAjoutees} preuve(s) ajoutée(s)`,
+      `${controle.statutsCorriges} statut(s) corrigé(s), ${controle.adressesSupprimees} adresse(s) supprimée(s)`,
   )
 }
 

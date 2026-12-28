@@ -154,21 +154,6 @@ async function telechargerProfil(url: string, telecharger: typeof fetch): Promis
   return analyserProfil(donnees)
 }
 
-/**
- * Compétence déclarée dont le libellé est exactement celui-ci (égalité stricte) :
- * l'élément competences: qui la contient, et ses preuves ([] : sans preuve).
- */
-export function competenceDuProfil(profil: Profil, libelle: string): { groupe: string; preuves: string[] } | undefined {
-  for (const element of profil.elements) {
-    if (element.type !== "competences") continue
-    const liste = element.donnees.competences
-    const preuves = PreuvesSchema.safeParse(element.donnees.preuves ?? {})
-    const declaree = (Array.isArray(liste) && liste.includes(libelle)) || (preuves.success && libelle in preuves.data)
-    if (declaree) return { groupe: element.id, preuves: preuves.success ? (preuves.data[libelle] ?? []) : [] }
-  }
-  return undefined
-}
-
 /** Renvoie l'élément portant cet identifiant, ou undefined s'il n'existe pas. */
 export function trouverElement(profil: Profil, id: string): ElementProfil | undefined {
   return profil.parId.get(id)

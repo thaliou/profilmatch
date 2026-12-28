@@ -1,5 +1,5 @@
 import { detecterLangue, type Langue } from "./langue"
-import { competenceDuProfil, type Profil } from "./profil"
+import type { Profil } from "./profil"
 import type {
   Comparaison,
   ComparaisonVerifiee,
@@ -82,55 +82,7 @@ export function supprimerAdresses(texte: string): { texte: string; supprimees: n
 // --- Preuves -----------------------------------------------------------------
 
 function controleVide(): Controle {
-  return { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, preuvesAjoutees: 0 }
-}
-
-// --- Preuves d'une compétence déclarée (champ « competence ») ---------------
-
-/**
- * Le libellé de l'exigence nomme-t-il cette compétence, en mot entier, sans
- * qu'un autre mot à majuscule la suive ? Garde-fou : « React Native »,
- * « SQL Server » ou « Docker Compose » ne désignent pas « React », « SQL » ni
- * « Docker », même si le modèle indique ces compétences.
- */
-export function libelleNommeCompetence(libelle: string, competence: string): boolean {
-  if (!competence) return false
-  const bas = libelle.toLowerCase()
-  const cible = competence.toLowerCase()
-  const lettre = /[\p{L}\p{N}]/u
-  for (let i = bas.indexOf(cible); i !== -1; i = bas.indexOf(cible, i + 1)) {
-    const avant = i === 0 ? "" : libelle[i - 1]!
-    const fin = i + cible.length
-    const apres = libelle[fin] ?? ""
-    if (lettre.test(avant) || lettre.test(apres)) continue
-    const suite = libelle.slice(fin).match(/^\s+(\S)/u)?.[1]
-    if (suite && /\p{Lu}/u.test(suite)) continue
-    return true
-  }
-  return false
-}
-
-/**
- * Preuves à ajouter d'après le champ « competence », libellé exact (égalité
- * stricte) d'une compétence du profil. Jamais de statut relevé :
- * - « prouve » sans projet ni expérience cités : les preuves publiées de cette
- *   compétence (donnees.preuves) ;
- * - « partiel » sans aucune preuve : l'élément competences: qui la contient.
- */
-function preuvesDeLaCompetence(
-  brute: Comparaison["exigences"][number],
-  libelle: string,
-  valides: string[],
-  profil: Profil,
-): string[] {
-  if (!libelleNommeCompetence(libelle, brute.competence)) return []
-  const competence = competenceDuProfil(profil, brute.competence)
-  if (!competence) return []
-  if (brute.statut === "prouve" && valides.every(estDeclaratif)) {
-    return competence.preuves.filter((id) => profil.parId.has(id) && !valides.includes(id))
-  }
-  if (brute.statut === "partiel" && valides.length === 0) return [competence.groupe]
-  return []
+  return { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 }
 }
 
 /** Sépare les identifiants connus (sans doublon) des inconnus. */
@@ -173,13 +125,6 @@ function verifierExigence(
     corrections.push(`preuve(s) inconnue(s) retirée(s) : ${inconnues.join(", ")}`)
   }
 
-  const ajoutees = preuvesDeLaCompetence(brute, exigence.texte, valides, profil)
-  if (ajoutees.length > 0) {
-    valides = [...valides, ...ajoutees]
-    controle.preuvesAjoutees += ajoutees.length
-    corrections.push(`preuve(s) ajoutée(s) d'après la compétence « ${brute.competence} » : ${ajoutees.join(", ")}`)
-  }
-
   let statut = brute.statut
   const abaisser = (nouveau: Statut, raison: string) => {
     corrections.push(`${LIBELLES[statut]} → ${LIBELLES[nouveau]} : ${raison}`)
@@ -203,7 +148,6 @@ function verifierExigence(
 
   return {
     exigence: exigence.texte,
-    competence: brute.competence,
     statut,
     statutPropose: brute.statut,
     preuves: construireLiens(valides, profil),

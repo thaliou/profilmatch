@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 import type { Comparaison, Statut } from "@/lib/schemas"
 import { analyserProfil } from "@/lib/profil"
-import { libelleNommeCompetence, phraseDeContact, supprimerAdresses, verifierComparaison, verifierReponse } from "@/lib/verification"
+import { phraseDeContact, supprimerAdresses, verifierComparaison, verifierReponse } from "@/lib/verification"
 import { profilTest } from "./fixtures/profil-test"
 
 /** Vérifie une seule exigence et la renvoie avec le contrôle. */
 function verifierUne(statut: Statut, preuves: string[], explication = "Explication.") {
-  const comparaison: Comparaison = { langue: "fr", exigences: [{ exigence: "Exigence", competence: "", statut, preuves, explication }] }
+  const comparaison: Comparaison = { langue: "fr", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
   const { exigences, controle } = verifierComparaison(comparaison, profilTest)
   return { exigence: exigences[0]!, controle }
 }
@@ -85,13 +85,7 @@ describe("règles de statut", () => {
   it("ne change rien à une réponse correcte", () => {
     const { exigence, controle } = verifierUne("prouve", ["projet:meteo"])
     expect(exigence.corrections).toEqual([])
-    expect(controle).toEqual({
-      preuvesInconnues: 0,
-      preuvesRetirees: 0,
-      statutsCorriges: 0,
-      adressesSupprimees: 0,
-      preuvesAjoutees: 0,
-    })
+    expect(controle).toEqual({ preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0 })
   })
 })
 
@@ -196,117 +190,5 @@ describe("phrase de contact", () => {
 
   it("est en français quand la langue de la réponse est indéterminée", () => {
     expect(phraseDeContact("Non.", profilTest)).toBe(`Pour en savoir plus, vous pouvez contacter le candidat : ${email}.`)
-  })
-})
-
-describe("preuves d'une compétence déclarée (champ « competence »)", () => {
-  const verifier = (exigence: string, competence: string, statut: Statut, preuves: string[] = [], profil = profilTest) => {
-    const { exigences, controle } = verifierComparaison(
-      { langue: "fr", exigences: [{ exigence, competence, statut, preuves, explication: "." }] },
-      profil,
-    )
-    return { e: exigences[0]!, controle }
-  }
-
-  it("« prouve » appuyé seulement sur competences: reçoit les preuves publiées et reste « prouvé »", () => {
-    const { e, controle } = verifier("Python", "Python", "prouve", ["competences:donnees"])
-    expect(e.statut).toBe("prouve")
-    expect(ids(e.preuves)).toEqual(["competences:donnees", "projet:meteo"])
-    expect(controle).toMatchObject({ preuvesAjoutees: 1, statutsCorriges: 0 })
-    expect(e.corrections).toEqual(["preuve(s) ajoutée(s) d'après la compétence « Python » : projet:meteo"])
-  })
-
-  it("« prouve » sans aucune preuve reçoit aussi les preuves publiées", () => {
-    const { e } = verifier("Python indispensable", "Python", "prouve")
-    expect(e.statut).toBe("prouve")
-    expect(ids(e.preuves)).toEqual(["projet:meteo"])
-  })
-
-  it("une compétence sans preuve publiée ([]) n'ajoute rien : « prouve » est abaissé", () => {
-    const { e, controle } = verifier("R", "R", "prouve", ["competences:donnees"])
-    expect(e.statut).toBe("partiel")
-    expect(controle.preuvesAjoutees).toBe(0)
-  })
-
-  it("« partiel » sans aucune preuve cite l'élément competences: et reste « partiel »", () => {
-    const { e, controle } = verifier("R", "R", "partiel")
-    expect(e.statut).toBe("partiel")
-    expect(ids(e.preuves)).toEqual(["competences:donnees"])
-    expect(controle).toMatchObject({ preuvesAjoutees: 1, statutsCorriges: 0 })
-  })
-
-  it("ne relève jamais le statut : « partiel » ne reçoit pas les projets, seulement competences:", () => {
-    const { e } = verifier("Python", "Python", "partiel")
-    expect(e.statut).toBe("partiel")
-    expect(ids(e.preuves)).toEqual(["competences:donnees"])
-  })
-
-  it("ne touche pas une exigence classée « absent »", () => {
-    const { e, controle } = verifier("Python", "Python", "absent")
-    expect(e).toMatchObject({ statut: "absent", preuves: [] })
-    expect(controle.preuvesAjoutees).toBe(0)
-  })
-
-  it.each([
-    ["casse différente", "python"],
-    ["libellé approché", "Python 3"],
-    ["chaîne vide", ""],
-  ])("exige l'égalité stricte du libellé : %s", (_, competence) => {
-    const { e, controle } = verifier("Python", competence, "prouve")
-    expect(controle.preuvesAjoutees).toBe(0)
-    expect(e.statut).toBe("absent")
-  })
-
-  it("ne s'applique pas si le libellé de l'exigence ne nomme pas la compétence", () => {
-    expect(verifier("Scripts d'automatisation", "Python", "prouve").controle.preuvesAjoutees).toBe(0)
-  })
-
-  describe("« React Native » ne reçoit jamais les preuves de « React »", () => {
-    const profil = analyserProfil({
-      version: 1,
-      elements: [
-        {
-          id: "competences:dev",
-          type: "competences",
-          titre: "Développement",
-          url: "https://exemple.test/#c",
-          donnees: { competences: ["React", "SQL Server", "MySQL"], preuves: { React: ["projet:web"], "SQL Server": [], MySQL: ["projet:web"] } },
-        },
-        { id: "projet:web", type: "projet", titre: "Site", url: "https://exemple.test/#web", donnees: { technologies: ["React", "MySQL"] } },
-      ],
-    })
-
-    it("même si le modèle indique la compétence « React »", () => {
-      const { e, controle } = verifier("React Native", "React", "prouve", [], profil)
-      expect(controle.preuvesAjoutees).toBe(0)
-      expect(e.statut).not.toBe("prouve")
-    })
-
-    it("ni avec le libellé « React Native », qui n'est pas une compétence du profil", () => {
-      expect(verifier("React Native", "React Native", "prouve", [], profil).controle.preuvesAjoutees).toBe(0)
-    })
-
-    it("alors que « React » les reçoit", () => {
-      expect(ids(verifier("React", "React", "prouve", [], profil).e.preuves)).toEqual(["projet:web"])
-    })
-
-    it("de même, « SQL Server » ne reçoit pas les preuves de « MySQL »", () => {
-      const { e } = verifier("SQL Server", "MySQL", "prouve", [], profil)
-      expect(e.statut).not.toBe("prouve")
-    })
-  })
-})
-
-describe("libelleNommeCompetence", () => {
-  it.each([
-    ["Python indispensable", "Python", true],
-    ["Bases de données SQL", "SQL", true],
-    ["React Native", "React", false],
-    ["SQL Server", "SQL", false],
-    ["Docker Compose", "Docker", false],
-    ["JavaScript", "Java", false],
-    ["Scripts Bash", "Bash", true],
-  ])("« %s » nomme « %s » : %s", (libelle, competence, attendu) => {
-    expect(libelleNommeCompetence(libelle, competence)).toBe(attendu)
   })
 })

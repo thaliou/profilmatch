@@ -27,11 +27,6 @@ export const ComparaisonSchema = z.strictObject({
     .array(
       z.strictObject({
         exigence: z.string().min(1).describe("Exigence de l'offre, libellé court."),
-        competence: z
-          .string()
-          .describe(
-            "Libellé exact d'une compétence du profil (liste « competences » d'un élément competences:…) qui correspond à l'exigence, recopié tel quel ; chaîne vide si aucune ne correspond.",
-          ),
         statut: z.enum(STATUTS),
         preuves: PreuvesSchema,
         explication: z.string().describe("Une ou deux phrases fondées sur les éléments cités."),
@@ -65,14 +60,10 @@ export type Controle = {
   statutsCorriges: number
   /** Adresses web écrites par le modèle et supprimées. */
   adressesSupprimees: number
-  /** Preuves ajoutées par le serveur à partir du champ « competence » (donnees.preuves du profil). */
-  preuvesAjoutees: number
 }
 
 export type ExigenceVerifiee = {
   exigence: string
-  /** Libellé de compétence du profil indiqué par le modèle ("" si aucun). */
-  competence: string
   statut: Statut
   /** Statut proposé par le modèle, avant vérification. */
   statutPropose: Statut

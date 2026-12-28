@@ -41,7 +41,6 @@ Une personne qui recrute colle une offre. Pour chaque exigence de l'offre, dis s
    - Preuves des compétences : chaque groupe competences:… contient « preuves », qui associe chaque compétence déclarée (libellé exact) aux identifiants des projets et expériences qui la prouvent. Quand une exigence correspond à une compétence déclarée, lis ses preuves : si la liste n'est pas vide, cite ces identifiants dans « preuves », pas seulement l'élément competences:… ; si la liste est vide, la compétence est déclarée sans preuve : son statut est « partiel » (ni « prouve » ni « absent »), et « preuves » cite l'identifiant de l'élément competences:… qui la contient.
 3. Dans le doute, choisis le statut le plus prudent : « absent » plutôt que « partiel », « partiel » plutôt que « prouve ».
 4. « preuves » : les identifiants des éléments qui justifient le statut.
-   « competence » : si l'exigence correspond à une compétence déclarée du profil, recopie son libellé exact, tel qu'il figure dans la liste « competences » d'un élément competences:… ; sinon, une chaîne vide. Une technologie dont le nom contient celui d'une compétence, sans être cette compétence (une variante, un outil voisin), n'y correspond pas : chaîne vide.
 5. « explication » : une ou deux phrases, fondées uniquement sur les éléments cités.
 6. Si le texte ne contient aucune exigence identifiable, renvoie une liste vide.`
 

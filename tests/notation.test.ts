@@ -76,7 +76,7 @@ describe("statuts d'une offre", () => {
     variantes: { "machine learning": ["apprentissage automatique"] },
     preuves: ["projet:meteo"],
   }
-  const ex = (exigence: string, statut: string, preuves: string[] = []) => ({ exigence, competence: "", statut, preuves, explication: "." })
+  const ex = (exigence: string, statut: string, preuves: string[] = []) => ({ exigence, statut, preuves, explication: "." })
 
   it("réussit quand chaque exigence attendue a un statut accepté", async () => {
     const raisons = await noterOffre(cas, [
