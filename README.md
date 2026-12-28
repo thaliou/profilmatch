@@ -19,11 +19,23 @@ Tout est décrit dans le document de conception : [docs/CONCEPTION.md](docs/CONC
 
 ## État d'avancement
 
-Étape 5 sur 8 du plan de réalisation : interface. **Le site n'est pas encore en ligne** : la limite de requêtes par
-visiteur (étape 6) n'existe pas encore, et aucune clé d'API n'est configurée sur Vercel. Sans `MODELE`, l'API répond
-« service pas encore ouvert ».
+Étape 6 sur 8 du plan de réalisation : protections. **Le site n'est pas encore en ligne** : aucune variable n'est
+configurée sur Vercel (voir « Mise en ligne » ci-dessous). Sans `MODELE`, l'API répond « service pas encore ouvert ».
 
 Ce qui existe aujourd'hui :
+
+- des protections (`src/lib/protections/`, `proxy.ts`) :
+  - 10 demandes par visiteur et par jour, 200 au total par jour (réglables), réservées de façon atomique après la
+    validation du texte et avant l'appel au modèle ; message clair (429) avec un lien vers le portfolio ;
+  - compteurs en mémoire en local, dans Upstash Redis en production ; avec une vraie IA sur Vercel, sans stockage ou
+    en cas de panne, la demande est refusée : jamais d'appel sans limite ;
+  - visiteur identifié par son adresse IP lue dans `x-vercel-forwarded-for` (fixé par Vercel, qui écrase les en-têtes
+    envoyés par le client), hachée en HMAC avec un secret, conservée 24 h au plus ;
+  - seules les requêtes JSON venant du site lui-même sont acceptées (`Origin`) ; la lecture d'un corps trop gros
+    s'arrête avant de tout charger ;
+  - politique CSP stricte : scripts autorisés par un nonce neuf à chaque requête, sans `unsafe-inline` ;
+  - suivi : une ligne JSON par demande (durée, jetons, coût estimé, code d'erreur, preuves refusées), jamais le texte
+    ni l'adresse IP ;
 
 - une page en français avec deux onglets, « Comparer une offre » et « Poser une question » : offre et questions
   d'exemple, compteur de caractères, attente visible, « Réessayer » en cas d'erreur ; résultat d'une offre résumé
@@ -103,6 +115,26 @@ Le modèle est choisi par la variable `MODELE`. Les identifiants `gemini-…` ut
 `GEMINI_API_KEY`). En développement : `gemini-3.5-flash-lite`, au palier gratuit, avec des offres fictives uniquement,
 car ce palier réutilise les contenus envoyés. Le modèle définitif sera choisi d'après le jeu d'évaluation.
 
+## Mise en ligne : variables à créer sur Vercel
+
+Aucune de ces variables n'est encore créée. Toutes sont à mettre dans les réglages du projet Vercel (Settings →
+Environment Variables), jamais dans le code :
+
+| Variable | Obligatoire | Rôle |
+|---|---|---|
+| `PROFIL_URL` | oui | adresse du `profil.json` publié par le portfolio |
+| `MODELE` | oui | identifiant du modèle (par exemple `gemini-3.5-flash-lite`) |
+| `GEMINI_API_KEY` | oui | clé de l'API Gemini (palier payant, crédit prépayé sans recharge automatique) |
+| `UPSTASH_REDIS_REST_URL` | oui | adresse REST de la base Upstash Redis qui garde les compteurs |
+| `UPSTASH_REDIS_REST_TOKEN` | oui | jeton de cette base |
+| `SECRET_HACHAGE_VISITEURS` | oui | secret du hachage HMAC des adresses IP (`openssl rand -hex 32`) |
+| `LIMITE_PAR_VISITEUR` | non | demandes par visiteur et par jour (10 par défaut) |
+| `LIMITE_TOTALE` | non | demandes par jour, tous visiteurs confondus (200 par défaut) |
+
+`VERCEL` est fixée par Vercel lui-même. Sur Vercel, avec une vraie IA, si `UPSTASH_REDIS_REST_URL`,
+`UPSTASH_REDIS_REST_TOKEN` ou `SECRET_HACHAGE_VISITEURS` manque, ou si Upstash est en panne, l'API refuse toutes les
+demandes (503) sans appeler le modèle.
+
 ## Lancer en local
 
 Prérequis : Node.js 22.
@@ -114,7 +146,8 @@ npm run dev            # http://localhost:3000
 ```
 
 Pour travailler sur l'interface sans appeler d'IA : `MODELE=demo npm run dev`. La page affiche alors « Démonstration :
-réponses fictives ».
+réponses fictives ». Les limites s'appliquent aussi en local (compteurs en mémoire, remis à zéro au redémarrage) ;
+pour tester plus de 10 demandes : `LIMITE_PAR_VISITEUR=100 MODELE=demo npm run dev`.
 
 ![Résultat d'une offre sur ordinateur (mode démonstration)](docs/captures/ordinateur-resultat-offre.png)
 
@@ -144,8 +177,10 @@ Autres commandes :
 
 ```
 app/              page et routes API (POST /api/offre, POST /api/question)
+proxy.ts          politique CSP (nonce par requête)
 src/components/   composants d'interface
-src/lib/          logique serveur : profil, consignes, schémas, vérification
+src/lib/          logique serveur : profil, consignes, schémas, vérification, API, suivi
+src/lib/protections/  limites de demandes, contrôles de la requête
 src/lib/modele/   interface commune, fournisseur Gemini, faux modèle pour les tests
 scripts/          essai en ligne de commande
 evals/            jeu d'évaluation et scripts de mesure

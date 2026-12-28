@@ -37,7 +37,8 @@ export type Resultat<Brut, Verifie> = {
   modele: string
 }
 
-function controlerEntree(tache: Tache, texte: string): string {
+/** Vérifie et nettoie le texte reçu ; lève une EntreeError (vide, trop long). */
+export function controlerEntree(tache: Tache, texte: string): string {
   const propre = texte.trim()
   const nom = tache === "offre" ? "L'offre" : "La question"
   if (propre.length === 0) throw new EntreeError(`${nom} est vide.`)

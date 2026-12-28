@@ -8,6 +8,9 @@ export { ModeleError, type Fournisseur, type Usage } from "./types"
 /** Délai maximum d'un appel, nouvelle tentative comprise. */
 export const DELAI_MAX_MS = 30_000
 
+/** Taille maximale d'une réponse du modèle, en caractères : au-delà, elle est rejetée sans être lue. */
+export const TAILLE_MAX_REPONSE = 100_000
+
 export type ResultatModele<T> = {
   donnees: T
   usage: Usage
@@ -64,6 +67,9 @@ export async function genererJson<T>(
   }
   const dureeMs = Math.round(performance.now() - debut)
 
+  if (texte.length > TAILLE_MAX_REPONSE) {
+    throw new ModeleError("reponse_invalide", "La réponse du modèle est démesurée.")
+  }
   let brut: unknown
   try {
     brut = JSON.parse(texte)
