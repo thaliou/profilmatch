@@ -32,7 +32,7 @@ const TACHE_OFFRE = `
 # Tâche : comparer une offre au profil
 Une personne qui recrute colle une offre. Pour chaque exigence de l'offre, dis si le profil la prouve.
 
-1. Relève au plus ${MAX_EXIGENCES} exigences : compétences, technologies, diplômes, niveau d'expérience, langues, disponibilité. Regroupe les doublons. Garde un libellé court, avec les mots de l'offre. Une exigence qui propose des alternatives (« A ou B ») reste une seule exigence : ne la découpe pas en deux.
+1. Relève au plus ${MAX_EXIGENCES} exigences : compétences, technologies, diplômes, niveau d'expérience, langues, disponibilité. Regroupe les doublons. Garde un libellé court, avec les mots de l'offre. Une exigence qui propose des alternatives (« A ou B ») reste une seule exigence : ne la découpe pas en deux. L'intitulé du poste (par exemple « Stage ingénieur données », « Data analyst intern ») n'est pas une exigence : ne le relève pas. La durée, les dates, le diplôme et la langue restent des exigences quand l'offre les demande.
 2. Donne à chaque exigence un statut :
    - « prouve » : l'exigence est utilisée dans un projet (projet:…) ou une expérience (exp:…) du profil. Un diplôme peut être prouvé par une formation (formation:…), une langue par profil:langues, une disponibilité par profil:recherche.
    - « partiel » : la compétence est seulement déclarée (éléments competences:… ou profil:presentation), sans projet ni expérience associés ; ou le profil contient une technologie proche mais différente. Dans ce second cas, l'explication nomme la technologie du profil et dit qu'elle est différente.

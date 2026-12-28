@@ -194,3 +194,11 @@ describe("preuves des compétences dans les consignes", () => {
     expect(consignes).toContain('"preuves":{"Python":["projet:meteo"],"SQL":["exp:laboratoire"],"R":[]}')
   })
 })
+
+describe("intitulé du poste", () => {
+  it("n'est pas une exigence ; la durée, les dates, le diplôme et la langue le restent", () => {
+    const consignes = construireConsignes("offre", profilTest)
+    expect(consignes).toContain("L'intitulé du poste (par exemple « Stage ingénieur données », « Data analyst intern ») n'est pas une exigence")
+    expect(consignes).toContain("La durée, les dates, le diplôme et la langue restent des exigences quand l'offre les demande")
+  })
+})
