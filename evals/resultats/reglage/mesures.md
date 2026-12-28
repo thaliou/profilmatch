@@ -175,6 +175,25 @@ marquait « partielle » ; la comparaison et le rapport ne voyaient alors que 6 
 (`evals/dossier.ts`, hors du code mesuré) : la liste s'étend à chaque reprise. Une dernière reprise, sans appel, a
 régénéré `meta.json` et le rapport (24 cas). Aucune réponse n'était perdue.
 
+## i (champ « poste ») : règle, écrite avant la mesure
+
+**Changement i** (ajouté à f, sans la consigne h) :
+
+- le schéma d'offre reçoit « poste », juste après « langue » et avant « exigences » : l'intitulé du poste tel qu'écrit
+  dans l'offre, ou une chaîne vide ;
+- le serveur retire une exigence seulement si `estIntitule(libellé)` est vrai (fonction déplacée dans
+  `src/lib/intitule.ts`) **et** si le libellé normalisé est contenu dans « poste », ou l'inverse ; un texte vide ne
+  correspond jamais. Les retraits sont comptés dans le contrôle (`intitulesRetires`) ; aucun autre statut ne change ;
+- l'interface affiche « Poste : … » au-dessus du résumé, comme du texte, et un message clair si aucune exigence ne reste.
+
+**Indicateur** : le même que pour h, calculé sur les exigences affichées, donc après les retraits du serveur.
+
+**Règle** (la même que pour h) : i est gardé si, à la fois,
+
+1. **11 réponses ou moins** avec un intitulé de poste en exigence (f : 22) ;
+2. aucun faux « prouvé » ;
+3. au moins **64 passages réussis sur 72** (f : 66).
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
