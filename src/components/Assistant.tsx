@@ -36,17 +36,21 @@ type Etat<R> =
   | { phase: "inactif" }
   | { phase: "envoi" }
   | { phase: "resultat"; resultat: R }
-  | { phase: "erreur"; message: string }
+  | { phase: "erreur"; message: string; lien?: string }
 
-async function envoyer<R>(tache: Onglet, texte: string): Promise<{ resultat: R } | { erreur: string }> {
+async function envoyer<R>(tache: Onglet, texte: string): Promise<{ resultat: R } | { erreur: string; lien?: string }> {
   try {
     const reponse = await fetch(`/api/${tache}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ [tache]: texte }),
     })
-    const corps = (await reponse.json().catch(() => ({}))) as { resultat?: R; erreur?: string }
-    if (!reponse.ok || !corps.resultat) return { erreur: corps.erreur ?? "Le service ne répond pas. Réessayez." }
+    const corps = (await reponse.json().catch(() => ({}))) as { resultat?: R; erreur?: string; lien?: string }
+    if (!reponse.ok || !corps.resultat) {
+      // Lien proposé par le serveur (limite atteinte) : affiché seulement s’il est en https.
+      const lien = corps.lien && corps.lien.startsWith("https://") ? corps.lien : undefined
+      return { erreur: corps.erreur ?? "Le service ne répond pas. Réessayez.", lien }
+    }
     return { resultat: corps.resultat }
   } catch {
     return { erreur: "Impossible de joindre le service. Vérifiez votre connexion, puis réessayez." }
@@ -85,7 +89,7 @@ function Formulaire<R extends ComparaisonVerifiee | ReponseVerifiee>({
     dernierEnvoi.current = valeur
     setEtat({ phase: "envoi" })
     const r = await envoyer<R>(tache, valeur)
-    setEtat("resultat" in r ? { phase: "resultat", resultat: r.resultat } : { phase: "erreur", message: r.erreur })
+    setEtat("resultat" in r ? { phase: "resultat", resultat: r.resultat } : { phase: "erreur", message: r.erreur, lien: r.lien })
   }
 
   function remplir(valeur: string, envoyerAussi = false) {
@@ -180,6 +184,13 @@ function Formulaire<R extends ComparaisonVerifiee | ReponseVerifiee>({
         {etat.phase === "erreur" && (
           <div role="alert" className="rounded-lg border border-error/60 bg-base-200 p-4">
             <p>{etat.message}</p>
+            {etat.lien && (
+              <p className="mt-2">
+                <a href={etat.lien} className="link link-secondary">
+                  Voir le portfolio d&apos;Aliou THIAM
+                </a>
+              </p>
+            )}
             <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => void soumettre(dernierEnvoi.current)}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Réessayer
