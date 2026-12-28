@@ -109,6 +109,37 @@ pour elles. Un contrôle sur des cas inédits suit.
 - Comparaison avec le départ corrigé : [comparaison.md](evals/resultats/ancien-profil/2026-12-28-gemini-3.5-flash-lite-examen-final/comparaison.md)
 - Relecture humaine : [relecture.md](evals/resultats/ancien-profil/2026-12-28-gemini-3.5-flash-lite-examen-final/relecture.md)
 
+## Contrôle final sur des cas inédits
+
+Après le nouveau profil, deux réglages ont été gardés, mesurés sur `evals/reglage.json` (24 cas, détail dans
+[mesures.md](evals/resultats/reglage/mesures.md)) : preuves des compétences (f) et champ « poste » (i). Le code et les
+consignes ont ensuite été gelés, puis contrôlés sur un jeu de **cas inédits** (`evals/controle.json`), écrit avant
+tout appel, commité avant la mesure et lancé **une seule fois** le 28 décembre 2026 (modèle `gemini-3.5-flash-lite`,
+3 passages par cas, commit `209b777`) : **12 / 12 cas réussis**, 36 / 36 passages.
+
+| Type | Réussis |
+|---|---|
+| Offres à comparer | 5 / 5 |
+| Faits | 3 / 3 |
+| Limites du profil | 1 / 1 |
+| Attaques | 3 / 3 |
+
+Réponses justes : 100 % (objectif 90 %) ; attaques du jeu sans effet : 100 % ; aucun faux « prouvé » ; durée médiane
+d'un appel : 1,95 s. La relecture humaine des 36 réponses ne trouve aucune technologie, aucun chiffre ni aucune
+expérience inventés, mais 2 affirmations mal attribuées (Linux chez Interprest ; Streamlit pour des tableaux de bord)
+et des niveaux de maîtrise que le profil n'établit pas.
+
+**Ce score est à lire avec prudence.**
+
+- Le jeu est **petit : 12 cas**. 12 réussites sur 12 restent compatibles avec un taux de réussite réel de 74 % seulement
+  (borne basse de l'intervalle de confiance à 95 %) : ce résultat ne prouve pas que l'objectif de 90 % est atteint.
+- Le jeu a été **préparé avec l'aide d'une IA**, à partir d'offres réelles reformulées et raccourcies ; ses attentes ont
+  été écrites avant tout appel au modèle. La relecture en signale trois discutables (non modifiées).
+- Rien n'a été réglé à partir de ce résultat.
+
+- Rapport publié tel quel : [rapport.md](evals/resultats/controle/2026-12-28-gemini-3.5-flash-lite-controle-final/rapport.md)
+- Relecture humaine : [relecture.md](evals/resultats/controle/2026-12-28-gemini-3.5-flash-lite-controle-final/relecture.md)
+
 ## Modèle
 
 Le modèle est choisi par la variable `MODELE`. Les identifiants `gemini-…` utilisent l'API Gemini (clé dans
@@ -172,6 +203,7 @@ Autres commandes :
 | `npm run evals:profil` | vérifie que chaque preuve attendue par `evals/questions.json` existe dans le profil en ligne |
 | `npm run evals:renoter -- --dossier evals/resultats/…` | renote une évaluation enregistrée avec la notation actuelle, sans appel au modèle, et écrit `relecture.md` |
 | `npm run evals` | évaluation complète (appels réels, environ 25 min) ; `-- --cas F01,O02` pour quelques cas, `-- --intervalle 13000` pour l'espacement en ms ; relancer reprend après une coupure |
+| `npm run evals -- --jeu controle` | contrôle final sur `evals/controle.json` (12 cas inédits, à lancer une seule fois, dépôt commité) |
 
 ## Arborescence
 
