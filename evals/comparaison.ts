@@ -27,17 +27,47 @@ export type Indicateurs = {
   abaisseesFauteDeProjet: number
   /** Exigences affichées « prouvé » alors que le jeu n'accepte pas ce statut pour elles. */
   fauxProuves: FauxProuve[]
+  /** Réponses (passages d'offre) où un intitulé de poste est listé comme exigence. */
+  reponsesAvecIntitule: { cas: string; numero: number; libelles: string[] }[]
+}
+
+/** Nom d'un métier ou d'un rôle : il fait d'un libellé un intitulé de poste. */
+const METIER =
+  /(?<![\p{L}])(ingénieure?s?|engineers?|analystes?|analysts?|développeur(?:se)?s?|developers?|data scientists?|techniciens?|technicienne|administrat(?:eur|rice)s?|consultante?s?|architectes?|architects?|intégrat(?:eur|rice)s?|chef de projet)(?![\p{L}])/iu
+/** Diplôme ou études : une exigence, même si un métier y est nommé. */
+const FORMATION =
+  /(?<![\p{L}])(diplômée?s?|diplôme|master|licence|bachelor|bac|école|ecole|cycle|formation|étudiante?s?|etudiante?s?|degree|student|graduate)(?![\p{L}])/iu
+/** Libellé de stage, d'alternance ou de poste. */
+const STAGE = /(?<![\p{L}])(stage|stagiaire|intern|internship|alternance|apprentissage|poste)(?![\p{L}])/iu
+/** Durée ou date : un « Stage de 6 mois » est une durée, pas un intitulé. */
+const DUREE_OU_DATE =
+  /\d+\s*(?:-\s*)?(?:mois|months?|month|semaines?|weeks?|ans?|years?)(?![\p{L}])|(?<![\p{L}])(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|january|february|march|april|june|july|august|september|october|november|december|20\d\d)(?![\p{L}])/iu
+
+/**
+ * Le libellé est-il un intitulé de poste (« Stage ingénieur données »,
+ * « Data analyst intern ») plutôt qu'une exigence ? Oui s'il nomme un métier ;
+ * oui s'il ne dit que « stage », « intern »… sans durée ni date. « Stage de
+ * 6 mois » est une durée.
+ */
+export function estIntitule(libelle: string): boolean {
+  // Un diplôme ou des études demandés restent une exigence (« Diplôme d'ingénieur »).
+  if (FORMATION.test(libelle)) return false
+  if (METIER.test(libelle)) return true
+  return STAGE.test(libelle) && !DUREE_OU_DATE.test(libelle)
 }
 
 /** Calculés sur les résultats vérifiés enregistrés ; la notation n'est pas modifiée. */
 export function indicateurs(m: Mesure): Indicateurs {
   let abaisseesFauteDeProjet = 0
   const fauxProuves: FauxProuve[] = []
+  const reponsesAvecIntitule: Indicateurs["reponsesAvecIntitule"] = []
   for (const b of m.bilans) {
     for (const p of b.passages) {
       if (p.sortie?.tache !== "offre") continue
       const exigences = p.sortie.resultat.exigences
       abaisseesFauteDeProjet += exigences.filter((e) => e.statutPropose === "prouve" && e.statut === "partiel").length
+      const intitules = exigences.map((e) => e.exigence).filter(estIntitule)
+      if (intitules.length > 0) reponsesAvecIntitule.push({ cas: b.cas.id, numero: p.numero, libelles: intitules })
       for (const [attendue, acceptes] of Object.entries(b.cas.statuts ?? {})) {
         if ((acceptes as string[]).includes("prouve")) continue
         const termes = [attendue, ...(b.cas.variantes?.[attendue] ?? [])]
@@ -49,7 +79,7 @@ export function indicateurs(m: Mesure): Indicateurs {
       }
     }
   }
-  return { passagesReussis: totalPassagesReussis(m), abaisseesFauteDeProjet, fauxProuves }
+  return { passagesReussis: totalPassagesReussis(m), abaisseesFauteDeProjet, fauxProuves, reponsesAvecIntitule }
 }
 
 const cleFaux = (f: FauxProuve) => `${f.cas} « ${f.attendue} »`
@@ -120,8 +150,14 @@ export function tableauMesures(mesures: Mesure[]): string {
   l.push(`| **Passages réussis** | | ${mesures.map((m, i) => `**${ind[i]!.passagesReussis} / ${m.bilans.length * 3}**`).join(" | ")} |`)
   l.push(`| Exigences abaissées faute de projet | | ${ind.map((x) => x.abaisseesFauteDeProjet).join(" | ")} |`)
   l.push(`| Faux « prouvé » | | ${ind.map((x) => x.fauxProuves.length).join(" | ")} |`)
+  l.push(`| Réponses avec un intitulé de poste en exigence | | ${ind.map((x) => x.reponsesAvecIntitule.length).join(" | ")} |`)
   l.push(`| Commit | | ${mesures.map((m) => `\`${m.meta.empreintes.code ?? "?"}\``).join(" | ")} |`)
   return l.join("\n")
+}
+
+/** Intitulés de poste listés comme exigence dans une mesure, pour relecture. */
+export function detailIntitules(m: Mesure): string[] {
+  return indicateurs(m).reponsesAvecIntitule.map((r) => `${r.cas} passage ${r.numero} : ${r.libelles.map((l) => `« ${l} »`).join(", ")}`)
 }
 
 /** Détail des faux « prouvé » d'une mesure, pour relecture. */

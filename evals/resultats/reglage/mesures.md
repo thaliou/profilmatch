@@ -130,7 +130,52 @@ preuves alternatives comme pour `contient`). **Rien n'a été relancé** : les m
 modèle, donnent départ 60 / 72 (inchangé), **f 66 / 72** (R04 2/3 → 3/3) et **g 64 / 72** (R04 0/3 → 3/3). Décision
 inchangée : g ne fait pas mieux que f. Les rapports publiés restent tels qu'ils ont été produits.
 
+## h (intitulé du poste) : règle, écrite avant la mesure
+
+**Changement h** (consignes seules, ajouté à f) : l'intitulé du poste (« Stage ingénieur données », « Data analyst
+intern ») n'est pas une exigence ; la durée, les dates, le diplôme et la langue restent des exigences s'ils sont
+demandés.
+
+**Indicateur** (dans `npm run evals:comparer`, sans changer la notation) : nombre de réponses d'offre où un intitulé de
+poste est listé comme exigence. Un libellé est un intitulé s'il nomme un métier (ingénieur, analyste, développeur,
+technicien…) ou s'il ne dit que « stage », « intern », « alternance » sans durée ni date ; un libellé qui parle d'un
+diplôme ou d'études reste une exigence. « Stage de 6 mois » est une durée, pas un intitulé.
+
+Sur les mesures existantes, sans appel : départ **18**, **f 22**, g 10 réponses (sur 51 réponses d'offre).
+
+**Règle** : h est gardé si, à la fois,
+
+1. l'indicateur **baisse nettement** : au plus la moitié de f, soit **11 réponses ou moins** (f : 22) ;
+2. aucun faux « prouvé » ;
+3. au moins **64 passages réussis sur 72** (f : 66 après la correction de R04). Cette marge de 2 couvre le hasard du
+   modèle : h n'a pas à faire mieux que f, seulement pas nettement moins bien.
+
+## h (intitulé du poste) : résultat, retiré
+
+Commit mesuré `d895f5c` (h ajouté à f), dossier `2026-12-28-gemini-3.5-flash-lite-h-intitule/`. Mesure au premier plan,
+en quatre morceaux de 6 cas dans le même dossier, puis une reprise sur le jeu entier ; 3 erreurs HTTP 503 rejouées.
+
+| | f | h | Règle | |
+|---|---|---|---|---|
+| Réponses avec un intitulé de poste en exigence | 22 | **21** | 11 ou moins | ❌ |
+| Faux « prouvé » | 0 | 0 | 0 | ✅ |
+| Passages réussis | 66 / 72 | 68 / 72 | 64 ou plus | ✅ |
+| Cas réussis | 21 / 24 | 22 / 24 | — | |
+
+**Retiré** (`bdfd16b`) : la consigne ne fait presque pas baisser l'indicateur (22 → 21). Le modèle continue de relever
+« Stage analyste données », « Stage apprentissage automatique », « Stage données », « SOC analyst intern », « Stage
+informatique décisionnelle »… Les passages réussis montent (68 contre 66), mais ce n'est pas l'objet de h, et l'écart
+reste dans la marge du hasard.
+
+`npm run evals:comparer` indique « GARDER », car il applique la règle générale (total en hausse, aucun faux « prouvé ») ;
+la règle propre à h, écrite avant la mesure, l'emporte.
+
+Incident d'outillage : le premier morceau (`--cas R01…R06`) avait créé `meta.json` avec ces 6 cas seulement et le
+marquait « partielle » ; la comparaison et le rapport ne voyaient alors que 6 cas. Corrigé par `99c8f23`
+(`evals/dossier.ts`, hors du code mesuré) : la liste s'étend à chaque reprise. Une dernière reprise, sans appel, a
+régénéré `meta.json` et le rapport (24 cas). Aucune réponse n'était perdue.
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
-503 rejouées) = **160 appels**. Aucune erreur 429.
+503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) = **235 appels**. Aucune erreur 429.

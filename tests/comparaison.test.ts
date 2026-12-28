@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { decider, detailFauxProuves, indicateurs, tableauMesures, type Mesure } from "../evals/comparaison"
+import { decider, detailFauxProuves, estIntitule, indicateurs, tableauMesures, type Mesure } from "../evals/comparaison"
 import type { Meta, Passage } from "../evals/execution"
 import { bilanDesCas } from "../evals/rapport"
 import type { Cas } from "@/lib/questions"
@@ -139,5 +139,40 @@ describe("tableauMesures", () => {
     expect(md).toContain("| **Passages réussis** | | **4 / 6** | **6 / 6** |")
     expect(md).toContain("| Exigences abaissées faute de projet | | 0 | 0 |")
     expect(md).toContain("| Faux « prouvé » | | 0 | 0 |")
+  })
+})
+
+describe("estIntitule (intitulé de poste listé comme exigence)", () => {
+  it.each([
+    "Stage ingénieur données",
+    "Data analyst intern",
+    "Stage analyste données (5 mois)",
+    "Backend intern",
+    "Stage informatique décisionnelle",
+    "Software engineering intern",
+    "Développeur web",
+    "Stage DevOps",
+  ])("« %s » est un intitulé", (libelle) => {
+    expect(estIntitule(libelle)).toBe(true)
+  })
+
+  it.each([
+    "Stage de 6 mois",
+    "Stage 6 mois",
+    "6-month internship",
+    "Stage à partir de mars 2027",
+    "Python",
+    "Analyse de données",
+    "Anglais professionnel",
+    "Diplôme d'ingénieur ou master",
+    "Étudiant en dernière année d'école d'ingénieurs",
+  ])("« %s » n'est pas un intitulé", (libelle) => {
+    expect(estIntitule(libelle)).toBe(false)
+  })
+
+  it("compte les réponses (passages d'offre) qui en listent au moins un", () => {
+    const m = mesureOffre("x", [exigence("Stage ingénieur données", "prouve"), exigence("Python", "prouve")])
+    expect(indicateurs(m).reponsesAvecIntitule).toHaveLength(3)
+    expect(indicateurs(m).reponsesAvecIntitule[0]).toEqual({ cas: "T03", numero: 1, libelles: ["Stage ingénieur données"] })
   })
 })

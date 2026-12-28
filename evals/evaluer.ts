@@ -21,6 +21,7 @@ import { choisirModele, ModeleError } from "@/lib/modele"
 import { chargerProfil, ProfilError } from "@/lib/profil"
 import { JeuEvaluationSchema } from "@/lib/questions"
 import { calculerEmpreintes, executerEvaluation, lirePassages, preparerDossier, type Meta } from "./execution"
+import { etendreMeta } from "./dossier"
 import { bilanDesCas, rapportJson, rapportMarkdown } from "./rapport"
 
 const INTERVALLE_DEFAUT_MS = 13_000
@@ -105,14 +106,15 @@ async function main() {
   const nomDossier = [debut.slice(0, 10), fournisseur.nom, etiquette, partiel ? "partiel" : undefined].filter(Boolean).join("-")
   const dossier = values.dossier ?? fileURLToPath(new URL(`./resultats/${sousDossier}${nomDossier}`, import.meta.url))
   const empreintes = calculerEmpreintes(fournisseur.nom, profil, questionsBrut, await codeDeReprise(dossier, code))
-  const meta = await preparerDossier(dossier, {
+  const demandee = { cas: cas.map((c) => c.id), partiel }
+  const existante = await preparerDossier(dossier, {
     debut,
     empreintes,
-    cas: cas.map((c) => c.id),
-    partiel,
+    ...demandee,
     jeu: nomJeu,
     ...(etiquette ? { etiquette } : {}),
   })
+  const meta = await etendreMeta(dossier, existante, demandee)
 
   const deja = await lirePassages(dossier)
   console.log(`Évaluation : jeu ${nomJeu}, ${cas.length} cas, ${fournisseur.nom}, commit ${code}, intervalle ${intervalleMs / 1000} s`)
