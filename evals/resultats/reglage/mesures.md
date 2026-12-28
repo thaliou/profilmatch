@@ -21,4 +21,26 @@ Ordre : départ, puis f (consignes seules) comparé au départ, puis g (ajouté 
 
 ## Mesures
 
-À compléter au fil des mesures.
+### Départ (en cours, interrompu par le quota)
+
+Commit mesuré `4370ac1`, dossier `2026-12-28-gemini-3.5-flash-lite-depart/`. Lancé le 28 décembre 2026 à 06:59 UTC,
+arrêté à 07:13 UTC : **quota gratuit atteint** (« limit: 500 requests per day on Free Tier »), après 3 erreurs 429
+consécutives sur R21.
+
+- 59 passages sur 72 évalués (R01 à R20, sauf R14 passage 2) ;
+- à faire : R14 passage 2 (erreur HTTP 503), R21 passages 1 à 3 (429), R22 à R24 (non lancés), soit 13 passages.
+
+Le quota est compté par jour du Pacifique (remise à zéro vers 08:00 UTC). Toutes les mesures depuis la première
+évaluation du 27 décembre (vers 16:00 UTC) tombent dans la même journée Pacifique, d'où les 500 requêtes atteintes.
+
+Reprise (le code mesuré, `src/` et la notation, n'a pas changé depuis `4370ac1`) :
+
+```bash
+MODELE=gemini-3.5-flash-lite npm run evals -- --jeu reglage --etiquette depart \
+  --dossier evals/resultats/reglage/2026-12-28-gemini-3.5-flash-lite-depart
+```
+
+### f (consignes) et g (champ « competence »)
+
+Non mesurés. f est écrit et commité à part sur la branche `feat/preuves-competences-f` (`77cbc68`), pour ne pas changer
+le code de la mesure de départ avant sa fin ; il sera appliqué ici une fois le départ terminé. g n'est pas commencé.
