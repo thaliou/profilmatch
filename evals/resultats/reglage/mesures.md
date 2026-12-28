@@ -194,7 +194,31 @@ régénéré `meta.json` et le rapport (24 cas). Aucune réponse n'était perdue
 2. aucun faux « prouvé » ;
 3. au moins **64 passages réussis sur 72** (f : 66).
 
+## i (champ « poste ») : résultat, gardé
+
+Commit mesuré `80789f3` (i ajouté à f), dossier `2026-12-28-gemini-3.5-flash-lite-i-poste/`. Mesure au premier plan, en
+quatre morceaux de 6 cas, puis une reprise sans appel sur le jeu entier (rapport de 24 cas). Aucune erreur technique.
+
+| | f | i | Règle | |
+|---|---|---|---|---|
+| Réponses avec un intitulé de poste en exigence | 22 | **0** | 11 ou moins | ✅ |
+| Faux « prouvé » | 0 | 0 | 0 | ✅ |
+| Passages réussis | 66 / 72 | 65 / 72 | 64 ou plus | ✅ |
+| Cas réussis | 21 / 24 | 21 / 24 | — | |
+| Intitulés retirés par le serveur | — | 1 | — | |
+
+**Gardé.** Le champ suffit presque seul : le modèle range l'intitulé dans « poste » et ne le relève plus comme exigence ;
+le serveur n'a eu à retirer qu'une exigence (R04 passage 3, « Stage analyste données »).
+
+`npm run evals:comparer` indique « NE PAS GARDER » (règle générale : total non en hausse, 65 contre 65 avant la
+correction de R04) ; la règle propre à i, écrite avant la mesure, l'emporte.
+
+Par cas, par rapport à f corrigé : R16 1/3 → 3/3, **R20 3/3 → 0/3**, le reste inchangé. R20 n'est pas dû au retrait : le serveur
+n'y a rien retiré ; le modèle classe « Scripts Bash » « absent » aux trois passages, au lieu de « partiel » (Bash est
+déclaré sans projet). Point à surveiller : le nouveau champ peut changer la façon dont le modèle lit l'offre. R07 (2/3)
+et R21 (0/3, Wireshark) échouent toujours, comme avec f.
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
-503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) = **235 appels**. Aucune erreur 429.
+503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) + 72 (i) = **307 appels**. Aucune erreur 429.
