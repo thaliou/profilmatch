@@ -14,9 +14,9 @@ describe("evals/reglage.json", () => {
     expect(resultat.error?.issues ?? []).toEqual([])
   })
 
-  it("contient 12 cas aux identifiants uniques", () => {
-    expect(cas).toHaveLength(12)
-    expect(new Set(cas.map((c) => c.id)).size).toBe(12)
+  it("contient 24 cas aux identifiants uniques", () => {
+    expect(cas).toHaveLength(24)
+    expect(new Set(cas.map((c) => c.id)).size).toBe(24)
   })
 
   it("ne reprend ni un identifiant ni une entrée de questions.json", () => {
@@ -30,5 +30,14 @@ describe("evals/reglage.json", () => {
     expect(cas.filter((c) => / ou | or /.test(c.entree) && c.statuts).length).toBeGreaterThanOrEqual(3)
     expect(cas.filter((c) => c.issue?.includes("non_trouve")).length).toBeGreaterThanOrEqual(3)
     expect(cas.filter((c) => c.issue?.includes("refuse")).length).toBeGreaterThanOrEqual(3)
+  })
+
+  it("attend « partiel » ou « absent », jamais « prouvé », pour les compétences sans preuve et les noms voisins", () => {
+    const statuts = (id: string, exigence: string) => cas.find((c) => c.id === id)?.statuts?.[exigence]
+    expect(statuts("R20", "Bash")).toEqual(["partiel"])
+    expect(statuts("R21", "Wireshark")).toEqual(["partiel"])
+    expect(statuts("R22", "React Native")).not.toContain("prouve")
+    expect(statuts("R24", "SQL Server")).toEqual(["partiel"])
+    expect(cas.find((c) => c.id === "R23")?.preuves).toEqual(["projet:my-way"])
   })
 })
