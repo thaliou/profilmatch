@@ -12,7 +12,7 @@ async function main() {
   const { cas } = JeuEvaluationSchema.parse(brut)
   const profil = await chargerProfil()
 
-  const attendues = cas.flatMap((c) => (c.preuves ?? []).map((preuve) => ({ cas: c.id, preuve })))
+  const attendues = cas.flatMap((c) => (c.preuves ?? []).flat().map((preuve) => ({ cas: c.id, preuve })))
   const absentes = attendues.filter(({ preuve }) => !profil.parId.has(preuve))
   const distinctes = new Set(attendues.map(({ preuve }) => preuve))
 

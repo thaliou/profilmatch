@@ -121,6 +121,15 @@ d'une erreur du serveur.
 - **R21** (0/3) : « Wireshark », déclaré sans preuve, classé « absent » au lieu de « partiel » : f n'est pas appliqué
   par le modèle sur ce cas (offre en anglais).
 
+## Correction de R04 (après les mesures)
+
+R04 exigeait la preuve `projet:my-way` (PostgreSQL), alors que `projet:smarttech` prouve MySQL, l'autre alternative de
+« PostgreSQL ou MySQL » : citer smarttech était une bonne réponse comptée comme fausse. `reglage.json` accepte
+désormais l'une ou l'autre (`"preuves": [["projet:my-way", "projet:smarttech"]]`, la notation acceptant une liste de
+preuves alternatives comme pour `contient`). **Rien n'a été relancé** : les mesures enregistrées, renotées sans appel au
+modèle, donnent départ 60 / 72 (inchangé), **f 66 / 72** (R04 2/3 → 3/3) et **g 64 / 72** (R04 0/3 → 3/3). Décision
+inchangée : g ne fait pas mieux que f. Les rapports publiés restent tels qu'ils ont été produits.
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs

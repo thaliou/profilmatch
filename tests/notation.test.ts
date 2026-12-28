@@ -184,3 +184,16 @@ describe("verdict sur 3 passages", () => {
     expect(verdictDuCas([])).toBe("incomplet")
   })
 })
+
+describe("preuves alternatives", () => {
+  const cas: Cas = { id: "T06", type: "fait", entree: "Bases de données ?", preuves: [["projet:meteo", "exp:laboratoire"]] }
+
+  it("accepte l'une ou l'autre des preuves listées ensemble", async () => {
+    expect(await noterQuestion(cas, { langue: "fr", reponse: "SQL au laboratoire.", preuves: ["exp:laboratoire"], issue: "repondu" })).toEqual([])
+  })
+
+  it("échoue si aucune n'est citée, en les nommant toutes", async () => {
+    const raisons = await noterQuestion(cas, { langue: "fr", reponse: "Oui.", preuves: [], issue: "repondu" })
+    expect(raisons).toEqual([{ type: "preuves", detail: "projet:meteo ou exp:laboratoire" }])
+  })
+})
