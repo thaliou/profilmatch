@@ -107,9 +107,16 @@ function Formulaire<R extends ComparaisonVerifiee | ReponseVerifiee>({
         }}
         aria-busy={enCours}
       >
-        <label htmlFor={`${id}-champ`} className="block font-semibold">
-          {libelle}
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor={`${id}-champ`} className="font-semibold">
+            {libelle}
+          </label>
+          {offreExemple && (
+            <button type="button" className="btn btn-outline btn-secondary btn-sm" onClick={() => remplir(offreExemple)}>
+              Essayer avec une offre d&apos;exemple
+            </button>
+          )}
+        </div>
         <textarea
           id={`${id}-champ`}
           ref={champ}
@@ -127,7 +134,12 @@ function Formulaire<R extends ComparaisonVerifiee | ReponseVerifiee>({
             {compteur(texte.length, maximum)}
             {tropLong && " : texte trop long"}
           </p>
-          <button type="submit" className="btn btn-primary" disabled={enCours || longueur === 0 || tropLong}>
+          <button
+            type="submit"
+            // Désactivé, le bouton reste lisible : fond neutre et texte contrasté (et non le gris très pâle par défaut).
+            className="btn btn-primary disabled:border-base-content/30 disabled:bg-base-300 disabled:text-base-content/80"
+            disabled={enCours || longueur === 0 || tropLong}
+          >
             {enCours ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Send className="h-5 w-5" aria-hidden="true" />}
             {enCours ? "Envoi en cours…" : action}
           </button>
@@ -138,11 +150,6 @@ function Formulaire<R extends ComparaisonVerifiee | ReponseVerifiee>({
       </form>
 
       <div className="mt-4">
-        {offreExemple && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => remplir(offreExemple)}>
-            Essayer avec une offre d&apos;exemple
-          </button>
-        )}
         {questionsExemple.length > 0 && (
           <div>
             <p className="text-sm font-semibold">Exemples de questions</p>

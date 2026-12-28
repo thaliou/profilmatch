@@ -60,6 +60,10 @@ export const ResultatOffre = forwardRef<HTMLHeadingElement, { resultat: Comparai
       <p className="mt-1 text-lg" lang="fr">
         {resumeStatuts(resultat.exigences)}
       </p>
+      <p className="mt-2 text-sm text-base-content/80" lang="fr">
+        <strong>Prouvé</strong> : montré par un projet, une expérience ou un diplôme. <strong>Partiel</strong> : déclaré sans
+        projet, ou technologie proche. <strong>Absent</strong> : rien dans le profil.
+      </p>
       {grouperParStatut(resultat.exigences).map((groupe) => (
         <section key={groupe.statut} aria-labelledby={`statut-${groupe.statut}`} className="mt-6">
           <h3 id={`statut-${groupe.statut}`} className="text-lg font-semibold" lang="fr">
