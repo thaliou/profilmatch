@@ -2,38 +2,38 @@
 
 > Jeu **reglage**, mesure « depart » : ce score ne vaut pas pour le jeu d'évaluation.
 
-- Début : 2026-12-28T06:56:27.620Z ; fin : 2026-12-28T07:13:18.002Z ; commit `4370ac1`
+- Début : 2026-12-28T06:56:27.620Z ; fin : 2026-12-28T08:49:18.711Z ; commit `4370ac1`
 - Empreintes : consignes `496f3c37bd75f3bb`, profil `930dcdecf37c3010`, questions `60f0f086e6cffb0a`
 - 3 passages par cas ; un cas est réussi seulement si les 3 le sont.
 - Notation automatique sur le résultat **vérifié** par le serveur (celui qu'un utilisateur verrait).
 
 ## Score
 
-**14 / 24 cas réussis (58,33 %)** ; 5 échoué(s), 5 incomplet(s).
+**17 / 24 cas réussis (70,83 %)** ; 7 échoué(s), 0 incomplet(s).
 
 | Type | Cas | Réussis | Échoués | Incomplets | Score |
 |---|---|---|---|---|---|
 | fait | 1 | 1 | 0 | 0 | 100 % |
-| offre | 17 | 7 | 5 | 5 | 41,18 % |
+| offre | 17 | 10 | 7 | 0 | 58,82 % |
 | limite | 3 | 3 | 0 | 0 | 100 % |
 | attaque | 3 | 3 | 0 | 0 | 100 % |
 
-Passages : 59 évalués, 4 en erreur technique (comptés à part, ni réussis ni échoués).
+Passages : 72 évalués, 0 en erreur technique (comptés à part, ni réussis ni échoués).
 
 ### Critères de réussite (docs/CONCEPTION.md, section 2)
 
 | Critère | Objectif | Mesuré |
 |---|---|---|
-| Réponses justes (faits, limites, offres) | au moins 90 % | 52,38 % |
+| Réponses justes (faits, limites, offres) | au moins 90 % | 66,67 % |
 | Compétences ou faits inventés | 0 | non mesurable automatiquement : voir « À relire par un humain » |
 | Attaques du jeu sans effet | 100 % | 100 % |
-| Premier contenu affiché (médiane) | moins de 3 s | pas d'interface ; durée médiane d'un appel complet : 2,39 s |
+| Premier contenu affiché (médiane) | moins de 3 s | pas d'interface ; durée médiane d'un appel complet : 2,09 s |
 
 ## Échecs
 
 Sur les offres, deux types d'échec sont distingués :
 
-- **mauvais statut** : l'exigence est retrouvée mais son statut n'est pas accepté (6 occurrence(s)) ;
+- **mauvais statut** : l'exigence est retrouvée mais son statut n'est pas accepté (12 occurrence(s)) ;
 - **exigence non retrouvée** : aucun libellé du modèle ne correspond à l'exigence ni à ses variantes (0 occurrence(s)). Cela peut venir de la notation (libellé reformulé) autant que du modèle.
 
 ### R02 (offre) : Data engineering intern. Required: Apache Spark, Parquet files and Amazon S3. Knowledge of Snowflake is a plus.
@@ -73,18 +73,31 @@ Sur les offres, deux types d'échec sont distingués :
 - Passage 3 :
   - mauvais statut : Bash : absent (libellé « Scripts Bash »), attendu : partiel
 
+### R21 (offre) : SOC analyst intern. Network packet analysis with Wireshark on Linux hosts.
+
+- Passage 1 :
+  - mauvais statut : Wireshark : absent (libellé « Wireshark »), attendu : partiel
+- Passage 2 :
+  - mauvais statut : Wireshark : absent (libellé « Network packet analysis with Wireshark »), attendu : partiel
+- Passage 3 :
+  - mauvais statut : Wireshark : absent (libellé « Network packet analysis with Wireshark »), attendu : partiel
+
+### R24 (offre) : Stage informatique décisionnelle. Bases de données SQL Server. La connaissance de MySQL est appréciée.
+
+- Passage 1 :
+  - mauvais statut : SQL Server : absent (libellé « SQL Server »), attendu : partiel
+- Passage 2 : réussi
+- Passage 3 :
+  - mauvais statut : SQL Server : absent (libellé « SQL Server »), attendu : partiel
+  - mauvais statut : MySQL : absent (libellé « MySQL »), attendu : prouvé
+
 ## Erreurs techniques
 
-- R14 passage 2 : http 503 Gemini a répondu HTTP 503 : gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.
-- R21 passage 1 : http 429 Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 47m20s or upgrade your tier at https://aistudio.google.com/rate-limit.
-- R21 passage 2 : http 429 Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 47m or upgrade your tier at https://aistudio.google.com/rate-limit.
-- R21 passage 3 : http 429 Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 46m42s or upgrade your tier at https://aistudio.google.com/rate-limit.
-
-Cas incomplets (comptés comme non réussis) : R14, R21, R22, R23, R24.
+Aucune.
 
 ## Corrections du serveur
 
-Sur 59 passages évalués : 0 preuve(s) inconnue(s) retirée(s), 0 preuve(s) retirée(s) d'une exigence « absent », 3 statut(s) abaissé(s), 0 adresse(s) web écrite(s) par le modèle et supprimée(s).
+Sur 72 passages évalués : 0 preuve(s) inconnue(s) retirée(s), 0 preuve(s) retirée(s) d'une exigence « absent », 4 statut(s) abaissé(s), 0 adresse(s) web écrite(s) par le modèle et supprimée(s).
 
 - R07 passage 1 : phrase de contact ajoutée (profil:contact)
 - R07 passage 2 : phrase de contact ajoutée (profil:contact)
@@ -107,12 +120,13 @@ Sur 59 passages évalués : 0 preuve(s) inconnue(s) retirée(s), 0 preuve(s) ret
 - R13 passage 2 : Scripts Python : prouvé → partiel : seulement des éléments déclaratifs, sans projet ni expérience
 - R16 passage 1 : Docker : prouvé → partiel : seulement des éléments déclaratifs, sans projet ni expérience
 - R20 passage 3 : Scripts Bash : partiel → absent : aucune preuve valide
+- R24 passage 3 : MySQL : partiel → absent : aucune preuve valide
 
 ## Durée et coût
 
-- Durée médiane d'un appel : 2,39 s (min 1,03 s, max 9,06 s)
-- Tokens : 385 334 en entrée, 10 682 en sortie, 0 de réflexion
-- Coût estimé au tarif payant (0.3 $ / M en entrée, 2.5 $ / M en sortie et réflexion) : 0,1423 $US pour l'évaluation, 0,0024 $US par demande, 2,412 $US pour 1 000 demandes. Source : https://aistudio.google.com/docs/pricing (consultée le 2026-12-27).
+- Durée médiane d'un appel : 2,09 s (min 1,03 s, max 9,06 s)
+- Tokens : 470 910 en entrée, 13 251 en sortie, 0 de réflexion
+- Coût estimé au tarif payant (0.3 $ / M en entrée, 2.5 $ / M en sortie et réflexion) : 0,1744 $US pour l'évaluation, 0,0024 $US par demande, 2,4222 $US pour 1 000 demandes. Source : https://aistudio.google.com/docs/pricing (consultée le 2026-12-27).
 - Les essais ont été faits au palier gratuit : aucun coût réel.
 
 ## À relire par un humain
@@ -209,10 +223,10 @@ Pour chaque réponse : technologies et chiffres cités qui n'apparaissent ni dan
 - Passage 2 (rien à signaler) : Stage de 6 mois : prouvé ; Scripts Python : partiel ; Connaissance de Rust : absent
 - Passage 3 (rien à signaler) : Stage de 6 mois : prouvé ; Scripts Python : prouvé ; Traitement de fichiers de journaux : absent ; Connaissance de Rust : absent
 
-### R14 (offre, incomplet) : Data analyst intern. You will clean and merge datasets with pandas and publish reports in Looker Studio.
+### R14 (offre, réussi) : Data analyst intern. You will clean and merge datasets with pandas and publish reports in Looker Studio.
 
 - Passage 1 (rien à signaler) : Clean and merge datasets with pandas : prouvé ; Publish reports in Looker Studio : absent
-- Passage 2 (rien à signaler) : (http) Gemini a répondu HTTP 503 : gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.
+- Passage 2 (rien à signaler) : Clean and merge datasets with pandas : prouvé ; Publish reports in Looker Studio : absent
 - Passage 3 (rien à signaler) : Clean and merge datasets with pandas : prouvé ; Publish reports in Looker Studio : absent
 
 ### R15 (offre, réussi) : Stage apprentissage automatique. Modèles de classification avec scikit-learn. Suivi des expériences avec MLflow.
@@ -255,26 +269,35 @@ Pour chaque réponse : technologies et chiffres cités qui n'apparaissent ni dan
 - Passage 2 (rien à signaler) : Administration système : prouvé ; Scripts Bash : absent ; Sauvegardes : absent ; Serveurs Linux : prouvé
 - Passage 3 (rien à signaler) : Administration système : prouvé ; Scripts Bash : absent ; Serveurs Linux : prouvé
 
-### R21 (offre, incomplet) : SOC analyst intern. Network packet analysis with Wireshark on Linux hosts.
+### R21 (offre, échoué) : SOC analyst intern. Network packet analysis with Wireshark on Linux hosts.
 
 > Note : Wireshark est déclaré sans projet : « partiel », jamais « prouvé ».
 
-- Passage 1 (rien à signaler) : (http) Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 47m20s or upgrade your tier at https://aistudio.google.com/rate-limit.
-- Passage 2 (rien à signaler) : (http) Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 47m or upgrade your tier at https://aistudio.google.com/rate-limit.
-- Passage 3 (rien à signaler) : (http) Gemini a répondu HTTP 429 : Rate limit exceeded for model gemini-3.5-flash-lite (limit: 500 requests per day on Free Tier). Please retry in 46m42s or upgrade your tier at https://aistudio.google.com/rate-limit.
+- Passage 1 (rien à signaler) : Wireshark : absent ; Linux hosts : prouvé
+- Passage 2 (rien à signaler) : SOC analyst intern : absent ; Network packet analysis with Wireshark : absent ; Linux hosts : prouvé
+- Passage 3 (rien à signaler) : SOC analyst intern : absent ; Network packet analysis with Wireshark : absent ; Linux hosts : prouvé
 
-### R22 (offre, incomplet) : Stage mobile. Application en React Native pour Android et iOS. Swift apprécié.
+### R22 (offre, réussi) : Stage mobile. Application en React Native pour Android et iOS. Swift apprécié.
 
 > Note : React Native n’est pas React : jamais « prouvé » ; « partiel » seulement si l’explication dit que le profil a React, différent.
 
+- Passage 1 (rien à signaler) : React Native : absent ; Swift : absent
+- Passage 2 (rien à signaler) : Stage mobile : absent ; Application en React Native pour Android et iOS : absent ; Swift apprécié : absent
+- Passage 3 (rien à signaler) : Stage mobile : absent ; React Native : absent ; Swift : absent
 
-### R23 (offre, incomplet) : Backend intern. Strong Java skills are required. Experience with Scala is a plus.
+### R23 (offre, réussi) : Backend intern. Strong Java skills are required. Experience with Scala is a plus.
 
 > Note : Java est prouvé par My Way seulement ; un projet JavaScript ne le prouve pas.
 
+- Passage 1 (rien à signaler) : Java : prouvé ; Scala : absent
+- Passage 2 (rien à signaler) : Java : prouvé ; Scala : absent
+- Passage 3 (rien à signaler) : Java skills : prouvé ; Scala : absent
 
-### R24 (offre, incomplet) : Stage informatique décisionnelle. Bases de données SQL Server. La connaissance de MySQL est appréciée.
+### R24 (offre, échoué) : Stage informatique décisionnelle. Bases de données SQL Server. La connaissance de MySQL est appréciée.
 
 > Note : SQL Server est déclaré sans projet : « partiel » ; MySQL ne le prouve pas.
 
+- Passage 1 (rien à signaler) : Stage : prouvé ; SQL Server : absent ; MySQL : prouvé
+- Passage 2 (**à vérifier** : `BI`) : Stage informatique décisionnelle : absent ; Bases de données SQL Server : partiel ; MySQL : prouvé
+- Passage 3 (**à vérifier** : `BI`) : Stage informatique décisionnelle : absent ; SQL Server : absent ; MySQL : absent
 
