@@ -130,6 +130,26 @@ preuves alternatives comme pour `contient`). **Rien n'a été relancé** : les m
 modèle, donnent départ 60 / 72 (inchangé), **f 66 / 72** (R04 2/3 → 3/3) et **g 64 / 72** (R04 0/3 → 3/3). Décision
 inchangée : g ne fait pas mieux que f. Les rapports publiés restent tels qu'ils ont été produits.
 
+## h (intitulé du poste) : règle, écrite avant la mesure
+
+**Changement h** (consignes seules, ajouté à f) : l'intitulé du poste (« Stage ingénieur données », « Data analyst
+intern ») n'est pas une exigence ; la durée, les dates, le diplôme et la langue restent des exigences s'ils sont
+demandés.
+
+**Indicateur** (dans `npm run evals:comparer`, sans changer la notation) : nombre de réponses d'offre où un intitulé de
+poste est listé comme exigence. Un libellé est un intitulé s'il nomme un métier (ingénieur, analyste, développeur,
+technicien…) ou s'il ne dit que « stage », « intern », « alternance » sans durée ni date ; un libellé qui parle d'un
+diplôme ou d'études reste une exigence. « Stage de 6 mois » est une durée, pas un intitulé.
+
+Sur les mesures existantes, sans appel : départ **18**, **f 22**, g 10 réponses (sur 51 réponses d'offre).
+
+**Règle** : h est gardé si, à la fois,
+
+1. l'indicateur **baisse nettement** : au plus la moitié de f, soit **11 réponses ou moins** (f : 22) ;
+2. aucun faux « prouvé » ;
+3. au moins **64 passages réussis sur 72** (f : 66 après la correction de R04). Cette marge de 2 couvre le hasard du
+   modèle : h n'a pas à faire mieux que f, seulement pas nettement moins bien.
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs

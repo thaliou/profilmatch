@@ -6,7 +6,7 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { JeuEvaluationSchema } from "@/lib/questions"
-import { decider, detailFauxProuves, mesure, tableauMesures, type Mesure } from "./comparaison"
+import { decider, detailFauxProuves, detailIntitules, mesure, tableauMesures, type Mesure } from "./comparaison"
 import { lirePassages, type Meta } from "./execution"
 
 async function charger(dossier: string): Promise<Mesure> {
@@ -25,6 +25,8 @@ async function main() {
   for (const m of mesures) {
     const faux = detailFauxProuves(m)
     if (faux.length) console.log(["", `Faux « prouvé » de ${m.nom} :`, ...faux.map((f) => `  ${f}`)].join("\n"))
+    const intitules = detailIntitules(m)
+    if (intitules.length) console.log(["", `Intitulés de poste en exigence dans ${m.nom} :`, ...intitules.map((i) => `  ${i}`)].join("\n"))
   }
   const [reference, ...candidates] = mesures
   for (const candidate of candidates) {
