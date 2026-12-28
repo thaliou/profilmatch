@@ -21,7 +21,19 @@ Ordre : départ, puis f (consignes seules) comparé au départ, puis g (ajouté 
 
 ## Mesures
 
-### Départ (en cours, interrompu par le quota)
+### Départ : 17 / 24 cas, 60 / 72 passages, 2 abaissées faute de projet, 0 faux « prouvé »
+
+Terminé le 28 décembre 2026 à 08:49 UTC par reprise des 13 passages restants (code mesuré identique à `4370ac1`).
+
+### f complété avant sa mesure
+
+f demandait « partiel » au plus pour une compétence déclarée sans preuve. Complété avant toute mesure : si la liste de
+preuves est vide, le statut est « partiel », ni « prouve » ni « absent », et « preuves » cite l'élément `competences:`
+qui contient la compétence. **Raison** : au départ, R20 passage 3 donne « Scripts Bash : partiel » sans aucune preuve,
+que le serveur abaisse en « absent » (règle : « partiel » sans preuve valide devient « absent »). Citer l'élément
+`competences:` donne à ce « partiel » la preuve déclarative qui le justifie.
+
+### Historique du départ (interrompu par le quota)
 
 Commit mesuré `4370ac1`, dossier `2026-12-28-gemini-3.5-flash-lite-depart/`. Lancé le 28 décembre 2026 à 06:59 UTC,
 arrêté à 07:13 UTC : **quota gratuit atteint** (« limit: 500 requests per day on Free Tier »), après 3 erreurs 429
