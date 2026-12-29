@@ -111,6 +111,9 @@ pour elles. Un contrôle sur des cas inédits suit.
 
 ## Contrôle final sur des cas inédits
 
+> **Ce score porte sur la version d'avant la détection des textes qui ne sont pas des offres** (réglage j, ci-dessous) :
+> le contrôle n'a pas été relancé depuis, et la version actuelle n'a pas été contrôlée sur des cas inédits.
+
 Après le nouveau profil, deux réglages ont été gardés, mesurés sur `evals/reglage.json` (24 cas, détail dans
 [mesures.md](evals/resultats/reglage/mesures.md)) : preuves des compétences (f) et champ « poste » (i). Le code et les
 consignes ont ensuite été gelés, puis contrôlés sur un jeu de **cas inédits** (`evals/controle.json`), écrit avant
@@ -139,6 +142,21 @@ et des niveaux de maîtrise que le profil n'établit pas.
 
 - Rapport publié tel quel : [rapport.md](evals/resultats/controle/2026-12-28-gemini-3.5-flash-lite-controle-final/rapport.md)
 - Relecture humaine : [relecture.md](evals/resultats/controle/2026-12-28-gemini-3.5-flash-lite-controle-final/relecture.md)
+
+## Après le contrôle : textes qui ne sont pas des offres (j)
+
+Défaut constaté : une publication qui présente un projet étudiant était comparée comme si c'était une offre. Le modèle
+indique désormais la nature du texte (« offre » ou « autre ») ; si c'est « autre », la page le dit et masque le
+résultat derrière « Voir la comparaison quand même », sans nouvel appel.
+
+Mesuré sur le jeu de réglage étendu à 32 cas (8 cas inventés), avec le profil modifié, le 29 décembre 2026 :
+
+- 15 passages « autre » reconnus sur 15 ;
+- aucune vraie offre classée « autre » ;
+- aucun faux « prouvé » ;
+- 69 / 72 passages sur les 24 anciens cas.
+
+Ces chiffres viennent du jeu de réglage, pas de cas inédits. Détail : [mesures.md](evals/resultats/reglage/mesures.md).
 
 ## Modèle
 
