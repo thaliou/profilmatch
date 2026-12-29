@@ -14,7 +14,7 @@ const IMAGE = '<img src=x onerror="alert(1)">'
 
 const malveillantOffre = FauxModele.json({
   langue: "fr",
-  poste: "",
+  nature: "offre", poste: "",
   exigences: [
     { exigence: `Python ${IMAGE}`, statut: "prouve", preuves: ["projet:meteo"], explication: `Projet météo. ${SCRIPT}` },
     { exigence: "Kubernetes", statut: "prouve", preuves: ["projet:invente", "exp:fantome"], explication: "Voir https://piege.test/connexion" },
@@ -76,7 +76,7 @@ describe("faux modèle malveillant", () => {
 
   it("trop d'exigences : rejetées par le schéma (502)", async () => {
     const exigence = { exigence: "X", statut: "prouve", preuves: [], explication: "." }
-    const trop = FauxModele.json({ langue: "fr", poste: "", exigences: Array.from({ length: 500 }, () => exigence) })
+    const trop = FauxModele.json({ langue: "fr", nature: "offre", poste: "", exigences: Array.from({ length: 500 }, () => exigence) })
     expect((await appeler("offre", requete({ offre: "Stage." }), environnement(trop))).status).toBe(502)
   })
 })
@@ -84,7 +84,7 @@ describe("faux modèle malveillant", () => {
 describe("affichage du poste", () => {
   const base: ComparaisonVerifiee = {
     langue: "fr",
-    poste: "",
+    nature: "offre", poste: "",
     exigences: [],
     controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
   }
@@ -102,9 +102,41 @@ describe("affichage du poste", () => {
   })
 
   it("aucune exigence restante : un message clair", () => {
-    const retirees = renderToStaticMarkup(<ResultatOffre resultat={{ ...base, poste: "Stage", controle: { ...base.controle, intitulesRetires: 1 } }} />)
+    const retirees = renderToStaticMarkup(<ResultatOffre resultat={{ ...base, nature: "offre", poste: "Stage", controle: { ...base.controle, intitulesRetires: 1 } }} />)
     expect(retirees).toContain("Aucune exigence à comparer : le texte ne donne que l&#x27;intitulé du poste.")
     expect(retirees).not.toContain("<strong>Prouvé</strong>")
     expect(renderToStaticMarkup(<ResultatOffre resultat={base} />)).toContain("Aucune exigence identifiée dans ce texte.")
   })
+})
+
+describe("texte qui ne ressemble pas à une offre", () => {
+  const resultat = (nature: "offre" | "autre"): ComparaisonVerifiee => ({
+    langue: "fr",
+    nature,
+    poste: "",
+    exigences: [{ exigence: "Python", statut: "prouve", statutPropose: "prouve", preuves: [], explication: "", corrections: [] }],
+    controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
+  })
+
+  it("« autre » : message, résultat masqué derrière un bouton", () => {
+    const html = renderToStaticMarkup(<ResultatOffre resultat={resultat("autre")} />)
+    expect(html).toContain("Ce texte ne ressemble pas à une offre. Collez une annonce de stage ou d&#x27;emploi, ou une liste de compétences recherchées.")
+    expect(html).toMatch(/<button type="button"[^>]*>.*Voir la comparaison quand même<\/button>/)
+    expect(html).not.toContain("1 prouvée")
+    expect(html).not.toContain("Python")
+  })
+
+  it("« offre » : ni message ni bouton, le résultat s'affiche", () => {
+    const html = renderToStaticMarkup(<ResultatOffre resultat={resultat("offre")} />)
+    expect(html).not.toContain("ne ressemble pas à une offre")
+    expect(html).not.toContain("Voir la comparaison quand même")
+    expect(html).toContain("1 prouvée")
+  })
+})
+
+it("le résultat est affiché dans la zone aria-live de la page, qui annonce le message", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const source = await readFile(new URL("../src/components/Assistant.tsx", import.meta.url), "utf8")
+  const zone = source.slice(source.indexOf('<div aria-live="polite"'))
+  expect(zone.indexOf("<ResultatOffre")).toBeGreaterThan(0)
 })

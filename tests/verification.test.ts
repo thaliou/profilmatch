@@ -6,7 +6,7 @@ import { profilTest } from "./fixtures/profil-test"
 
 /** Vérifie une seule exigence et la renvoie avec le contrôle. */
 function verifierUne(statut: Statut, preuves: string[], explication = "Explication.") {
-  const comparaison: Comparaison = { langue: "fr", poste: "", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
+  const comparaison: Comparaison = { langue: "fr", nature: "offre", poste: "", exigences: [{ exigence: "Exigence", statut, preuves, explication }] }
   const { exigences, controle } = verifierComparaison(comparaison, profilTest)
   return { exigence: exigences[0]!, controle }
 }
@@ -196,7 +196,7 @@ describe("phrase de contact", () => {
 describe("intitulé du poste recopié comme exigence", () => {
   const exigence = (libelle: string, statut: Statut = "absent") => ({ exigence: libelle, statut, preuves: [], explication: "." })
   const verifier = (poste: string, libelles: string[]) =>
-    verifierComparaison({ langue: "fr", poste, exigences: libelles.map((l) => exigence(l)) }, profilTest)
+    verifierComparaison({ langue: "fr", nature: "offre", poste, exigences: libelles.map((l) => exigence(l)) }, profilTest)
 
   it("retire « SOC analyst intern » quand c'est le poste, et compte le retrait", () => {
     const r = verifier("SOC analyst intern", ["SOC analyst intern", "Wireshark"])
@@ -231,7 +231,7 @@ describe("intitulé du poste recopié comme exigence", () => {
     const r = verifierComparaison(
       {
         langue: "fr",
-        poste: "Stage analyste données",
+        nature: "offre", poste: "Stage analyste données",
         exigences: [exigence("Stage analyste données", "prouve"), { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "." }],
       },
       profilTest,
@@ -244,5 +244,16 @@ describe("intitulé du poste recopié comme exigence", () => {
     const r = verifier("Stage données, voir https://piege.test/offre", [])
     expect(r.poste).toBe("Stage données, voir")
     expect(r.controle.adressesSupprimees).toBe(1)
+  })
+})
+
+describe("nature du texte", () => {
+  it("transmet la nature choisie par le modèle, sans rien changer aux exigences", () => {
+    const r = verifierComparaison(
+      { langue: "fr", nature: "autre", poste: "", exigences: [{ exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "." }] },
+      profilTest,
+    )
+    expect(r.nature).toBe("autre")
+    expect(r.exigences).toMatchObject([{ exigence: "Python", statut: "prouve" }])
   })
 })

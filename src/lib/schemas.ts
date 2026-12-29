@@ -11,6 +11,9 @@ export type Issue = (typeof ISSUES)[number]
 
 export const MAX_EXIGENCES = 15
 
+export const NATURES = ["offre", "autre"] as const
+export type Nature = (typeof NATURES)[number]
+
 export const LANGUES = ["fr", "en"] as const
 export type Langue = (typeof LANGUES)[number]
 
@@ -23,6 +26,13 @@ const PreuvesSchema = z.array(z.string()).describe("Identifiants d'éléments du
 
 export const ComparaisonSchema = z.strictObject({
   langue: LangueSchema,
+  nature: z
+    .enum(NATURES)
+    .describe(
+      "Nature du texte. « offre » : annonce de stage, d'emploi ou de mission, même courte ou informelle, ou liste de compétences recherchées. " +
+        "« autre » : présentation d'un projet, article, CV, personne qui cherche un poste, événement, texte sans rapport. " +
+        "En cas de doute : « offre ».",
+    ),
   poste: z.string().describe("Intitulé du poste tel qu’écrit dans l’offre, ou chaîne vide s’il n’y en a pas.".replace(/’/g,"'")),
   exigences: z
     .array(
@@ -78,6 +88,8 @@ export type ExigenceVerifiee = {
 
 export type ComparaisonVerifiee = {
   langue: Langue
+  /** « autre » : le texte ne ressemble pas à une offre ; l'interface masque le résultat. */
+  nature: Nature
   /** Intitulé du poste, affiché comme du texte ; chaîne vide s'il n'y en a pas. */
   poste: string
   exigences: ExigenceVerifiee[]

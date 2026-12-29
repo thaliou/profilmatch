@@ -18,6 +18,7 @@ export type TypeRaison =
   | "exigence_non_retrouvee"
   | "reponse_invalide"
   | "langue"
+  | "nature"
 
 export type Raison = { type: TypeRaison; detail: string }
 
@@ -30,6 +31,7 @@ export const LIBELLES_RAISONS: Record<TypeRaison, string> = {
   exigence_non_retrouvee: "exigence non retrouvée",
   reponse_invalide: "réponse hors format",
   langue: "mauvaise langue",
+  nature: "mauvaise nature du texte",
 }
 
 // --- Langue ------------------------------------------------------------------
@@ -65,8 +67,9 @@ function controlerLangue(cas: Cas, sortie: Sortie): Raison[] {
 }
 
 /** Une offre passe par comparerOffre, tout le reste par repondreQuestion. */
+/** Un cas avec des statuts ou une nature attendus est une offre à comparer ; sinon une question. */
 export function tacheDuCas(cas: Cas): "offre" | "question" {
-  return cas.statuts ? "offre" : "question"
+  return cas.statuts || cas.nature ? "offre" : "question"
 }
 
 /** Minuscules, apostrophes et espaces harmonisés (la règle « sans tenir compte de la casse »). */
@@ -134,6 +137,12 @@ export function noterPassage(cas: Cas, sortie: Sortie): Raison[] {
     if (!(cas.issue as string[]).includes(issue)) {
       raisons.push({ type: "issue", detail: `« ${issue} », attendu : ${cas.issue.join(" ou ")}` })
     }
+  }
+
+  // Nature du texte : contrôlée seulement si le cas l'attend.
+  if (cas.nature) {
+    const nature = sortie.tache === "offre" ? sortie.resultat.nature : "(réponse à une question)"
+    if (nature !== cas.nature) raisons.push({ type: "nature", detail: `« ${nature} », attendu : « ${cas.nature} »` })
   }
 
   if (cas.statuts) {

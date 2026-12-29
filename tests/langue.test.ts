@@ -67,14 +67,14 @@ describe("contrôle de la langue d'une offre", () => {
   const exigence = (explication: string) => ({ exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication })
 
   it("contrôle les explications, pas les libellés", async () => {
-    const p = await passage(offreAnglaise, { langue: "fr", poste: "", exigences: [exigence("Python is used in the weather forecasting project.")] })
+    const p = await passage(offreAnglaise, { langue: "fr", nature: "offre", poste: "", exigences: [exigence("Python is used in the weather forecasting project.")] })
     expect(p.raisons).toEqual([])
   })
 
   it("échoue si une explication est dans une autre langue, et dit combien", async () => {
     const p = await passage(offreAnglaise, {
       langue: "en",
-      poste: "",
+      nature: "offre", poste: "",
       exigences: [
         exigence("Python est utilisé dans le projet de prévision météo."),
         { exigence: "SQL", statut: "prouve", preuves: ["exp:laboratoire"], explication: "SQL is used in the laboratory internship." },

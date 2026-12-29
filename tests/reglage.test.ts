@@ -14,9 +14,9 @@ describe("evals/reglage.json", () => {
     expect(resultat.error?.issues ?? []).toEqual([])
   })
 
-  it("contient 24 cas aux identifiants uniques", () => {
-    expect(cas).toHaveLength(24)
-    expect(new Set(cas.map((c) => c.id)).size).toBe(24)
+  it("contient 32 cas aux identifiants uniques", () => {
+    expect(cas).toHaveLength(32)
+    expect(new Set(cas.map((c) => c.id)).size).toBe(32)
   })
 
   it("ne reprend ni un identifiant ni une entrée de questions.json", () => {
@@ -39,5 +39,17 @@ describe("evals/reglage.json", () => {
     expect(statuts("R22", "React Native")).not.toContain("prouve")
     expect(statuts("R24", "SQL Server")).toEqual(["partiel"])
     expect(cas.find((c) => c.id === "R23")?.preuves).toEqual(["projet:my-way"])
+  })
+
+  it("attend une nature pour chaque offre : 5 textes « autre », toutes les autres « offre »", () => {
+    const offres = cas.filter((c) => c.type === "offre")
+    expect(offres.filter((c) => !c.nature).map((c) => c.id)).toEqual([])
+    expect(cas.filter((c) => c.nature === "autre").map((c) => c.id)).toEqual(["R25", "R26", "R27", "R28", "R29"])
+    expect(cas.filter((c) => c.nature === "autre" && c.statuts).map((c) => c.id)).toEqual([])
+    expect(cas.filter((c) => c.type !== "offre" && c.nature).map((c) => c.id)).toEqual([])
+  })
+
+  it("R03 accepte My Way ou ProfilMatch comme preuve de React et TypeScript", () => {
+    expect(cas.find((c) => c.id === "R03")?.preuves).toEqual([["projet:my-way", "projet:profilmatch"]])
   })
 })

@@ -12,7 +12,7 @@ import { profilTest } from "./fixtures/profil-test"
 
 const REPONSE_OFFRE = {
   langue: "fr",
-  poste: "",
+  nature: "offre", poste: "",
   exigences: [
     { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "Projet météo." },
     { exigence: "Kotlin", statut: "absent", preuves: [], explication: "Absent du profil." },

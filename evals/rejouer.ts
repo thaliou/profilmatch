@@ -19,9 +19,13 @@ import { termesARelire } from "./relecture"
 
 const JEUX: Record<string, string> = { questions: "./questions.json", reglage: "./reglage.json", controle: "./controle.json" }
 
-/** Réponse brute enregistrée avant le champ « poste » : poste vide, rien n'est retiré. */
-function ajouterPoste(brut: unknown): unknown {
-  return brut && typeof brut === "object" && !("poste" in brut) ? { ...brut, poste: "" } : brut
+/**
+ * Réponse brute enregistrée avant les champs « nature » ou « poste » : nature
+ * « offre » et poste vide, rien n'est retiré ni masqué.
+ */
+function completerBrut(brut: unknown): unknown {
+  if (!brut || typeof brut !== "object") return brut
+  return { nature: "offre", poste: "", ...brut }
 }
 
 /** Revérifie un passage à partir de sa réponse brute. Inchangé s'il n'en a pas. */
@@ -29,7 +33,7 @@ function rejouerPassage(passage: Passage, cas: Parameters<typeof noterPassage>[0
   if (passage.etat !== "evalue" || passage.brut === undefined) return passage
   const references = [JSON.stringify(profil.elements), cas.entree]
   if (passage.tache === "offre") {
-    const brut = ComparaisonSchema.safeParse(ajouterPoste(passage.brut))
+    const brut = ComparaisonSchema.safeParse(completerBrut(passage.brut))
     if (!brut.success) return passage
     const sortie: Sortie = { tache: "offre", resultat: verifierComparaison(brut.data, profil) }
     const raisons = noterPassage(cas, sortie)

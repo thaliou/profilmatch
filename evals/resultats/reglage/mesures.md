@@ -218,7 +218,80 @@ n'y a rien retiré ; le modèle classe « Scripts Bash » « absent » aux trois
 déclaré sans projet). Point à surveiller : le nouveau champ peut changer la façon dont le modèle lit l'offre. R07 (2/3)
 et R21 (0/3, Wireshark) échouent toujours, comme avec f.
 
+## j (nature du texte) : règle, écrite avant la mesure
+
+**Défaut constaté** : une publication qui présente un projet étudiant est comparée comme si c'était une offre.
+
+**Changement j** (ajouté à i) :
+
+- le schéma d'offre reçoit « nature », juste après « langue » : « offre » (annonce de stage, d'emploi ou de mission,
+  même courte ou informelle, ou liste de compétences recherchées) ou « autre » (présentation d'un projet, article, CV,
+  personne qui cherche un poste, événement, texte sans rapport) ; en cas de doute, « offre » ;
+- si « autre », l'interface affiche « Ce texte ne ressemble pas à une offre. […] » et masque le résultat derrière un
+  bouton « Voir la comparaison quand même », sans nouvel appel ;
+- la notation contrôle la nature seulement si le cas l'attend ; ses autres règles ne changent pas. Un cas qui attend
+  une nature est envoyé comme une offre.
+
+**Jeu de réglage, version 3 (32 cas).**
+
+- 8 cas inventés, sans nom réel :
+  - 5 « autre » (R25 à R29) : projet étudiant avec sa liste de technologies, article technique, CV, étudiant qui cherche
+    un stage, annonce d'événement ;
+  - 3 offres atypiques (R30 à R32) : message de deux lignes, simple liste de compétences, publication de recrutement
+    avec emojis.
+- Les 17 offres existantes attendent « offre ».
+
+**Profil modifié** (projet ProfilMatch : Next.js, React, TypeScript, Tailwind CSS, API Gemini ; JWT ajouté à My Way).
+Les 24 anciennes attentes ont été relues contre le nouveau profil. Toutes les preuves attendues existent encore.
+
+- **Une correction : R03.** Les preuves attendues passent de `projet:my-way` à `[projet:my-way ou projet:profilmatch]`,
+  car ProfilMatch prouve désormais aussi React et TypeScript. Citer seulement ProfilMatch aurait été une bonne réponse
+  comptée comme fausse.
+- Les autres attentes restent justes : Java n'est prouvé que par My Way (R23), et HTML/CSS, Docker, Python, SQL, Bash
+  et Wireshark ne changent pas.
+
+**Indicateurs** (`npm run evals:comparer`) :
+
+- passages « autre » reconnus, sur les 15 passages des cas R25 à R29 ;
+- vraies offres classées « autre », sur tous les passages des cas qui attendent « offre ».
+
+**Règle** : j est gardé si, à la fois,
+
+1. au moins **13 passages « autre » sur 15** sont reconnus ;
+2. **aucune** vraie offre n'est classée « autre » (anciennes offres et R30 à R32) ;
+3. aucun faux « prouvé » ;
+4. au moins **63 passages réussis sur 72** pour les 24 anciens cas (R01 à R24).
+
+## j (nature du texte) : résultat, gardé
+
+Commit mesuré `f520e4d` (j ajouté à i), jeu v3 de 32 cas, dossier `2026-12-29-gemini-3.5-flash-lite-j-nature/`, avec le
+profil modifié. Mesure au premier plan, en quatre morceaux de 8 cas, puis une reprise sur le jeu entier ; 2 erreurs
+HTTP 503 (R09, R25) rejouées.
+
+| | Règle | j | |
+|---|---|---|---|
+| Passages « autre » reconnus (R25 à R29) | 13 / 15 ou plus | **15 / 15** | ✅ |
+| Vraies offres classées « autre » | 0 | **0** | ✅ |
+| Faux « prouvé » | 0 | 0 | ✅ |
+| Passages réussis, 24 anciens cas | 63 / 72 ou plus | **69 / 72** | ✅ |
+| Passages réussis, 32 cas | — | 93 / 96 | |
+| Cas réussis, 32 cas | — | 31 / 32 | |
+
+**Gardé.**
+
+- Les cinq textes « autre » sont reconnus à chaque passage, y compris l'étudiant qui liste ses compétences (R28) et
+  le projet avec sa liste de technologies (R25).
+- Les trois offres atypiques (R30 à R32) sont classées « offre » et réussies 3/3.
+- Par rapport à i, sur les 24 anciens cas : R07 passe de 2/3 à 3/3 et R20 de 0/3 à 3/3 ; R21 échoue toujours (0/3).
+  Le modèle classe Wireshark « absent » au lieu de « partiel », et une fois « Linux hosts » « partiel ».
+
+**À noter.** La comparaison avec i n'est pas à conditions égales : le profil a changé entre les deux mesures, et R03
+a été corrigé. Les 69 / 72 mesurent j avec le nouveau profil ; ils ne disent pas quelle part revient au champ
+« nature ».
+
 ## Appels
 
 Depuis la remise à zéro du quota (28 décembre, 08:00 UTC) : 13 (fin du départ) + 72 (f) + 22 + 53 (g, dont 3 erreurs
-503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) + 72 (i) = **307 appels**. Aucune erreur 429.
+503 rejouées) + 75 (h, dont 3 erreurs 503 rejouées) + 72 (i) = **307 appels**, puis 36 pour le contrôle final (`evals/controle.json`), soit 343. Aucune erreur 429.
+
+Le 29 décembre (nouveau quota) : 96 + 2 erreurs 503 rejouées (j) = **98 appels**. Aucune erreur 429.

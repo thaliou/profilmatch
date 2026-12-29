@@ -103,7 +103,7 @@ function reponseDemo(demande: DemandeFournisseur, profil: Profil): string {
       explication: "Démonstration : aucune compétence du profil n'est nommée dans ce texte.",
     })
   }
-  return JSON.stringify({ langue: "fr", poste: "", exigences })
+  return JSON.stringify({ langue: "fr", nature: "offre", poste: "", exigences })
 }
 
 /** Faux modèle de démonstration, lié au profil chargé. */
