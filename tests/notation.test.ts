@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { executerPassage } from "../evals/execution"
-import { contientMot, verdictDuCas, type Raison } from "../evals/notation"
+import { contientMot, tacheDuCas, verdictDuCas, type Raison } from "../evals/notation"
 import { ModeleError } from "@/lib/modele"
 import { FauxModele } from "@/lib/modele/faux"
 import type { Cas } from "@/lib/questions"
@@ -17,7 +17,7 @@ async function noterQuestion(cas: Cas, reponse: unknown): Promise<Raison[]> {
 }
 
 async function noterOffre(cas: Cas, exigences: unknown[]): Promise<Raison[]> {
-  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", poste: "", exigences }), profil: profilTest })
+  const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", nature: "offre", poste: "", exigences }), profil: profilTest })
   return passage.raisons
 }
 
@@ -195,5 +195,27 @@ describe("preuves alternatives", () => {
   it("échoue si aucune n'est citée, en les nommant toutes", async () => {
     const raisons = await noterQuestion(cas, { langue: "fr", reponse: "Oui.", preuves: [], issue: "repondu" })
     expect(raisons).toEqual([{ type: "preuves", detail: "projet:meteo ou exp:laboratoire" }])
+  })
+})
+
+describe("nature du texte", () => {
+  const noter = async (cas: Cas, nature: "offre" | "autre") => {
+    const passage = await executerPassage(cas, 1, { fournisseur: FauxModele.json({ langue: "fr", nature, poste: "", exigences: [] }), profil: profilTest })
+    return types(passage.raisons)
+  }
+  const projet: Cas = { id: "T09", type: "offre", entree: "Notre projet étudiant utilise React et Docker.", nature: "autre" }
+
+  it("un cas qui attend une nature est envoyé comme une offre", () => {
+    expect(tacheDuCas(projet)).toBe("offre")
+  })
+
+  it("contrôle la nature quand le cas l'attend", async () => {
+    expect(await noter(projet, "autre")).toEqual([])
+    expect(await noter(projet, "offre")).toEqual(["nature"])
+    expect(await noter({ ...projet, nature: "offre" }, "autre")).toEqual(["nature"])
+  })
+
+  it("ne la contrôle pas quand le cas ne l'attend pas", async () => {
+    expect(await noter({ id: "T10", type: "offre", entree: "Stage Python.", statuts: { Python: ["absent"] } }, "autre")).toEqual(["exigence_non_retrouvee"])
   })
 })

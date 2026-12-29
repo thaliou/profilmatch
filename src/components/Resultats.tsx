@@ -1,6 +1,6 @@
-import { CheckCircle2, CircleDashed, ExternalLink, XCircle } from "lucide-react"
-import { forwardRef } from "react"
-import { grouperParStatut, liensAffichables, messageSansExigence, resumeStatuts, titreStatut } from "@/lib/affichage"
+import { CheckCircle2, CircleDashed, ExternalLink, Eye, TriangleAlert, XCircle } from "lucide-react"
+import { forwardRef, useEffect, useRef, useState } from "react"
+import { grouperParStatut, liensAffichables, MESSAGE_PAS_UNE_OFFRE, messageSansExigence, resumeStatuts, titreStatut } from "@/lib/affichage"
 import type { ComparaisonVerifiee, Lien, ReponseVerifiee, Statut } from "@/lib/schemas"
 
 // Le texte écrit par le modèle est toujours rendu comme du texte (nœuds React),
@@ -52,11 +52,46 @@ export const ResultatOffre = forwardRef<HTMLHeadingElement, { resultat: Comparai
   { resultat },
   titreRef,
 ) {
+  // Texte qui ne ressemble pas à une offre : résultat masqué, affichable sans
+  // nouvel appel.
+  const pasUneOffre = resultat.nature === "autre"
+  const [voirQuandMeme, setVoirQuandMeme] = useState(false)
+  const masque = pasUneOffre && !voirQuandMeme
+  // Le bouton disparaît au clic : le focus passe au détail affiché.
+  const detailRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (pasUneOffre && voirQuandMeme) detailRef.current?.focus()
+  }, [pasUneOffre, voirQuandMeme])
   return (
     <div lang={resultat.langue}>
-      <h2 ref={titreRef} tabIndex={-1} className="text-xl font-bold outline-none">
+      <h2 ref={titreRef} tabIndex={-1} className="text-xl font-bold outline-none" lang="fr">
         Résultat
       </h2>
+      {/* Le résultat est inséré dans la zone aria-live de la page (Assistant.tsx) : ce message est annoncé. */}
+      {pasUneOffre && (
+        <div className="alert alert-warning mt-2" lang="fr">
+          <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <p>{MESSAGE_PAS_UNE_OFFRE}</p>
+        </div>
+      )}
+      {masque ? (
+        <button type="button" className="btn btn-outline mt-4" onClick={() => setVoirQuandMeme(true)}>
+          <Eye className="h-4 w-4" aria-hidden="true" />
+          Voir la comparaison quand même
+        </button>
+      ) : (
+        <div ref={detailRef} tabIndex={-1} className="outline-none">
+          <Comparaison resultat={resultat} />
+        </div>
+      )}
+    </div>
+  )
+})
+
+/** Le détail de la comparaison : poste, résumé, exigences groupées par statut. */
+function Comparaison({ resultat }: { resultat: ComparaisonVerifiee }) {
+  return (
+    <>
       {resultat.poste && (
         <p className="mt-1 text-base-content/90">
           <span lang="fr">Poste : </span>
@@ -92,9 +127,9 @@ export const ResultatOffre = forwardRef<HTMLHeadingElement, { resultat: Comparai
           </ul>
         </section>
       ))}
-    </div>
+    </>
   )
-})
+}
 
 export const ResultatQuestion = forwardRef<HTMLHeadingElement, { resultat: ReponseVerifiee }>(function ResultatQuestion(
   { resultat },

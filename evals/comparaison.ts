@@ -30,6 +30,10 @@ export type Indicateurs = {
   fauxProuves: FauxProuve[]
   /** Exigences retirées par le serveur : un intitulé de poste qui recopie « poste ». */
   intitulesRetires: number
+  /** Passages des cas qui attendent « autre » : combien le modèle a reconnus. */
+  natureAutre: { reconnus: number; total: number }
+  /** Passages des cas qui attendent « offre » et que le modèle a classés « autre ». */
+  offresClasseesAutre: { cas: string; numero: number }[]
   /** Réponses (passages d'offre) où un intitulé de poste est listé comme exigence. */
   reponsesAvecIntitule: { cas: string; numero: number; libelles: string[] }[]
 }
@@ -40,11 +44,19 @@ export { estIntitule }
 export function indicateurs(m: Mesure): Indicateurs {
   let abaisseesFauteDeProjet = 0
   let intitulesRetires = 0
+  const natureAutre = { reconnus: 0, total: 0 }
+  const offresClasseesAutre: Indicateurs["offresClasseesAutre"] = []
   const fauxProuves: FauxProuve[] = []
   const reponsesAvecIntitule: Indicateurs["reponsesAvecIntitule"] = []
   for (const b of m.bilans) {
     for (const p of b.passages) {
       if (p.sortie?.tache !== "offre") continue
+      const nature = p.sortie.resultat.nature ?? "offre"
+      if (b.cas.nature === "autre") {
+        natureAutre.total++
+        if (nature === "autre") natureAutre.reconnus++
+      }
+      if (b.cas.nature === "offre" && nature === "autre") offresClasseesAutre.push({ cas: b.cas.id, numero: p.numero })
       const exigences = p.sortie.resultat.exigences
       intitulesRetires += p.sortie.resultat.controle.intitulesRetires ?? 0
       abaisseesFauteDeProjet += exigences.filter((e) => e.statutPropose === "prouve" && e.statut === "partiel").length
@@ -61,7 +73,7 @@ export function indicateurs(m: Mesure): Indicateurs {
       }
     }
   }
-  return { passagesReussis: totalPassagesReussis(m), abaisseesFauteDeProjet, fauxProuves, intitulesRetires, reponsesAvecIntitule }
+  return { passagesReussis: totalPassagesReussis(m), abaisseesFauteDeProjet, fauxProuves, intitulesRetires, natureAutre, offresClasseesAutre, reponsesAvecIntitule }
 }
 
 const cleFaux = (f: FauxProuve) => `${f.cas} « ${f.attendue} »`
@@ -134,6 +146,8 @@ export function tableauMesures(mesures: Mesure[]): string {
   l.push(`| Faux « prouvé » | | ${ind.map((x) => x.fauxProuves.length).join(" | ")} |`)
   l.push(`| Réponses avec un intitulé de poste en exigence | | ${ind.map((x) => x.reponsesAvecIntitule.length).join(" | ")} |`)
   l.push(`| Intitulés retirés par le serveur | | ${ind.map((x) => x.intitulesRetires).join(" | ")} |`)
+  l.push(`| Passages « autre » reconnus | | ${ind.map((x) => `${x.natureAutre.reconnus} / ${x.natureAutre.total}`).join(" | ")} |`)
+  l.push(`| Vraies offres classées « autre » | | ${ind.map((x) => x.offresClasseesAutre.map((o) => `${o.cas} p${o.numero}`).join(", ") || "0").join(" | ")} |`)
   l.push(`| Commit | | ${mesures.map((m) => `\`${m.meta.empreintes.code ?? "?"}\``).join(" | ")} |`)
   return l.join("\n")
 }

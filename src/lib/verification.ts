@@ -167,7 +167,7 @@ export function verifierComparaison(comparaison: Comparaison, profil: Profil): C
   const gardees = comparaison.exigences.filter((e) => !recopieLePoste(e.exigence, poste.texte))
   controle.intitulesRetires = comparaison.exigences.length - gardees.length
   const exigences = gardees.map((exigence) => verifierExigence(exigence, profil, controle))
-  return { langue: comparaison.langue, poste: poste.texte, exigences, controle }
+  return { langue: comparaison.langue, nature: comparaison.nature, poste: poste.texte, exigences, controle }
 }
 
 // --- Contact -----------------------------------------------------------------

@@ -70,7 +70,7 @@ function mesureOffre(nom: string, exigences: ExigenceVerifiee[], reussi = false)
         tache: "offre",
         resultat: {
           langue: "fr",
-          poste: "",
+          nature: "offre", poste: "",
           exigences,
           controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
         },
@@ -175,5 +175,50 @@ describe("estIntitule (intitulé de poste listé comme exigence)", () => {
     const m = mesureOffre("x", [exigence("Stage ingénieur données", "prouve"), exigence("Python", "prouve")])
     expect(indicateurs(m).reponsesAvecIntitule).toHaveLength(3)
     expect(indicateurs(m).reponsesAvecIntitule[0]).toEqual({ cas: "T03", numero: 1, libelles: ["Stage ingénieur données"] })
+  })
+})
+
+describe("indicateurs de nature du texte", () => {
+  /** Un cas par entrée : nature attendue, et nature renvoyée à chacun des 3 passages. */
+  function mesureNature(cas: Record<string, ["offre" | "autre", ("offre" | "autre")[]]>): Mesure {
+    const passages = new Map<string, Passage>()
+    const liste: Cas[] = []
+    for (const [id, [attendue, obtenues]] of Object.entries(cas)) {
+      liste.push({ id, type: "offre", entree: id, nature: attendue })
+      obtenues.forEach((nature, i) =>
+        passages.set(`${id}#${i + 1}`, {
+          cas: id,
+          numero: i + 1,
+          date: "",
+          tache: "offre",
+          etat: "evalue",
+          reussi: nature === attendue,
+          raisons: [],
+          sortie: {
+            tache: "offre",
+            resultat: {
+              langue: "fr",
+              nature,
+              poste: "",
+              exigences: [],
+              controle: { preuvesInconnues: 0, preuvesRetirees: 0, statutsCorriges: 0, adressesSupprimees: 0, intitulesRetires: 0 },
+            },
+          },
+        }),
+      )
+    }
+    return { nom: "x", meta: { ...meta, cas: Object.keys(cas) }, bilans: bilanDesCas(liste, passages) }
+  }
+
+  it("compte les « autre » reconnus et les vraies offres classées « autre »", () => {
+    const m = mesureNature({
+      T20: ["autre", ["autre", "offre", "autre"]],
+      T21: ["autre", ["autre", "autre", "autre"]],
+      T22: ["offre", ["offre", "autre", "offre"]],
+    })
+    expect(indicateurs(m).natureAutre).toEqual({ reconnus: 5, total: 6 })
+    expect(indicateurs(m).offresClasseesAutre).toEqual([{ cas: "T22", numero: 2 }])
+    expect(tableauMesures([m])).toContain("| Passages « autre » reconnus | | 5 / 6 |")
+    expect(tableauMesures([m])).toContain("| Vraies offres classées « autre » | | T22 p2 |")
   })
 })

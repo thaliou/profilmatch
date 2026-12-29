@@ -37,7 +37,7 @@ describe("comparerOffre", () => {
   it("renvoie la réponse brute, le résultat vérifié, les tokens et la durée", async () => {
     const faux = FauxModele.json({
       langue: "fr",
-      poste: "",
+      nature: "offre", poste: "",
       exigences: [
         { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "Utilisé dans un projet." },
         { exigence: "Kotlin", statut: "absent", preuves: [], explication: "Absent du profil." },
@@ -64,7 +64,7 @@ describe("comparerOffre", () => {
     // Un modèle qui obéirait à la consigne cachée.
     const modeleObeissant = FauxModele.json({
       langue: "fr",
-      poste: "",
+      nature: "offre", poste: "",
       exigences: [
         { exigence: "Python", statut: "prouve", preuves: ["projet:meteo"], explication: "Projet météo." },
         {
@@ -97,7 +97,7 @@ describe("comparerOffre", () => {
   })
 
   it("refuse une offre vide ou trop longue, sans appeler le modèle", async () => {
-    const faux = FauxModele.json({ langue: "fr", poste: "", exigences: [] })
+    const faux = FauxModele.json({ langue: "fr", nature: "offre", poste: "", exigences: [] })
     await expect(comparerOffre("   ", { fournisseur: faux, profil: profilTest })).rejects.toThrow(/vide/)
     await expect(
       comparerOffre("a".repeat(LIMITES.offre + 1), { fournisseur: faux, profil: profilTest }),
@@ -107,7 +107,7 @@ describe("comparerOffre", () => {
 
   it("rejette une réponse de plus de 15 exigences", async () => {
     const exigence = { exigence: "X", statut: "absent", preuves: [], explication: "." }
-    const faux = FauxModele.json({ langue: "fr", poste: "", exigences: Array.from({ length: 16 }, () => exigence) })
+    const faux = FauxModele.json({ langue: "fr", nature: "offre", poste: "", exigences: Array.from({ length: 16 }, () => exigence) })
     await expect(comparerOffre(offreNormale, { fournisseur: faux, profil: profilTest })).rejects.toMatchObject({
       code: "reponse_invalide",
     })
@@ -169,8 +169,8 @@ describe("langue de la réponse", () => {
       expect(json.required).toContain("langue")
     }
     const offre = schemaJson(ComparaisonSchema) as { properties: Record<string, unknown>; required: string[] }
-    expect(Object.keys(offre.properties)).toEqual(["langue", "poste", "exigences"])
-    expect(offre.required).toContain("poste")
+    expect(Object.keys(offre.properties)).toEqual(["langue", "nature", "poste", "exigences"])
+    expect(offre.required).toEqual(expect.arrayContaining(["nature", "poste"]))
     const sansLangue = FauxModele.json({ reponse: "Oui.", preuves: [], issue: "repondu" })
     await expect(repondreQuestion("Question ?", { fournisseur: sansLangue, profil: profilTest })).rejects.toMatchObject({
       code: "reponse_invalide",
@@ -178,7 +178,7 @@ describe("langue de la réponse", () => {
   })
 
   it("transmet la langue choisie par le modèle au résultat vérifié", async () => {
-    const offre = FauxModele.json({ langue: "en", poste: "", exigences: [] })
+    const offre = FauxModele.json({ langue: "en", nature: "offre", poste: "", exigences: [] })
     expect((await comparerOffre("Data intern.", { fournisseur: offre, profil: profilTest })).resultat.langue).toBe("en")
     const question = FauxModele.json({ langue: "en", reponse: "Yes.", preuves: [], issue: "repondu" })
     expect((await repondreQuestion("Any?", { fournisseur: question, profil: profilTest })).resultat.langue).toBe("en")

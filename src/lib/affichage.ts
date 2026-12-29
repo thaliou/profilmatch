@@ -24,6 +24,10 @@ export function resumeStatuts(exigences: Pick<ExigenceVerifiee, "statut">[]): st
     .join(", ")
 }
 
+/** Affiché quand le modèle juge que le texte n'est pas une offre (nature « autre »). */
+export const MESSAGE_PAS_UNE_OFFRE =
+  "Ce texte ne ressemble pas à une offre. Collez une annonce de stage ou d'emploi, ou une liste de compétences recherchées."
+
 /**
  * Message quand aucune exigence ne reste : l'offre ne donnait que l'intitulé
  * du poste (exigences retirées par le serveur), ou aucune exigence du tout.
